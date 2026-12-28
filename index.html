@@ -390,6 +390,15 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .modal textarea{width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.85rem;resize:vertical}
 #customModal{z-index:260}
 .archive-week-header{cursor:default}
+.goal-table{width:100%;border-collapse:collapse;font-size:.76rem}
+.goal-table th{font-size:.72rem;color:var(--text-light);font-weight:600;text-align:right;padding:4px 0}
+.goal-table td{padding:7px 0;border-top:1px solid var(--border);text-align:right;white-space:nowrap;color:var(--text-light)}
+.goal-table small{color:var(--text-light)}
+.goal-table th+th,.goal-table td+td{padding-left:7px}
+.goal-table td:first-child{text-align:left;color:var(--text);white-space:normal}
+.goal-table td:nth-child(2){font-weight:700;color:var(--text)}
+.update-banner{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.3);font-size:.85rem;font-weight:600;white-space:nowrap}
+.update-banner button{background:#fff;color:#477256;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -828,6 +837,7 @@ const RECIPE_TEMPLATES = [
 // plan-Eintrag Rezept: {recipeId, portions, week}
 //   - Rezepte bedienen sich an der Liste; nur was fehlt, kommt dazu.
 // ============================================================
+const APP_VERSION = 39; // immer zusammen mit CACHE_NAME in sw.js erhöhen
 const STATE_VERSION = 2;
 const TEMPLATE_VERSION = 1; // erhöhen, wenn mitgelieferte Rezepte aktualisiert werden sollen
 const WEEKS = 3;
@@ -1576,15 +1586,24 @@ function deleteFood(fid) {
 // ============================================================
 // PROFIL, ARCHIV, SICHERUNG
 // ============================================================
+// Ziele als Tabelle: Richtwert pro Tag und Ziel pro Woche
+function goalTable() {
+  var weeklyOnly=['Sorten','x'];
+  return '<table class="goal-table"><thead><tr><th></th><th>pro Tag</th><th>pro Woche</th></tr></thead><tbody>'+weekGoals(0).map(function(g){
+    var n=function(v){return Math.round(v).toLocaleString('de-DE');};
+    var day=weeklyOnly.includes(g.unit)?'–':n(g.min/7)+'–'+n(g.max/7);
+    return '<tr><td>'+esc(g.label)+' <small>'+(g.unit==='x'?'Mal':g.unit)+'</small></td><td>'+day+'</td><td>'+(g.min===g.max?n(g.max):n(g.min)+'–'+n(g.max))+'</td></tr>';
+  }).join('')+'</tbody></table><p class="muted">Die Tageswerte sind Richtwerte. Es zählt, was am Ende der Woche zusammenkommt.</p>';
+}
 function renderProfile() {
   if (!profile) return;
   const row=(l,v)=>'<div class="profile-row"><span class="pr-label">'+l+'</span><span class="pr-value">'+v+'</span></div>';
   const adj=profile.goalAdj||0, dark=document.documentElement.getAttribute('data-theme')==='dark';
   document.getElementById('profileContent').innerHTML=
     '<div class="profile-card"><h3>'+esc(profile.name)+'</h3>'+row('Alter / Gewicht / Größe',profile.age+' / '+profile.weight+' kg / '+profile.height+' cm')+row('Ziel',adj<0?'Abnehmen ('+adj+' kcal)':adj>0?'Aufbauen (+'+adj+' kcal)':'Gewicht halten')+'</div>'+
-    '<div class="profile-card"><h3>Wochenziele</h3>'+weekGoals(0).map(g=>row(g.label,g.min+'–'+g.max+' '+g.unit)).join('')+row('Budget',profile.budget+' € pro Woche')+row('Wasser',profile.waterPerDay+' l pro Tag')+'</div>'+
+    '<div class="profile-card"><h3>Deine Ziele</h3>'+goalTable()+'</div><div class="profile-card"><h3>Budget & Wasser</h3>'+row('Budget',profile.budget+' € pro Woche')+row('Wasser',profile.waterPerDay+' l pro Tag')+'</div>'+
     '<div class="theme-toggle"><span class="theme-toggle-label">Dunkles Design</span><label class="toggle-switch"><input type="checkbox" onchange="toggleDarkMode(this.checked)"'+(dark?' checked':'')+'><span class="toggle-slider"></span></label></div>'+
-    '<div class="profile-actions"><button onclick="editProfile()">Profil & Ziele bearbeiten</button><button onclick="openCustomModal()">+ Eigenes Lebensmittel</button><button onclick="openArchive()">Vergangene Wochen</button><button onclick="exportData()">Daten sichern (Export)</button><button onclick="document.getElementById(\'importFile\').click()">Sicherung einspielen (Import)</button>'+
+    '<div class="profile-actions"><button onclick="checkUpdate()">Nach Updates suchen <small style="color:var(--text-light);font-weight:500">(Version '+APP_VERSION+')</small></button><button onclick="editProfile()">Profil & Ziele bearbeiten</button><button onclick="openCustomModal()">+ Eigenes Lebensmittel</button><button onclick="openArchive()">Vergangene Wochen</button><button onclick="exportData()">Daten sichern (Export)</button><button onclick="document.getElementById(\'importFile\').click()">Sicherung einspielen (Import)</button>'+
     (deletedFoods.size?'<button onclick="restoreDeleted()">Gelöschte Lebensmittel zurückholen ('+deletedFoods.size+')</button>':'')+'<button class="danger" onclick="resetAllData()">Alle Daten löschen</button></div>';
 }
 function editProfile() {
@@ -1937,47 +1956,50 @@ if (hasProfile) { rolloverWeeks(); showMainApp(); } else showOnboarding();
 // App bleibt auf dem Handy oft offen: beim Zurueckkommen pruefen, ob eine neue Woche angefangen hat
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&profile&&weekStart&&rolloverWeeks()) render(); });
 
-// === Auto-Update System ===
+// === Automatisches Update ===
+// Neue Version gefunden: gleich nach dem Öffnen sofort laden, sonst sobald die App in den Hintergrund geht.
+// Nie, während gerade ein Fenster zum Eintragen offen ist.
+var openedAt=Date.now(), swReg=null, updateReady=null;
+function isBusy(){return !!document.querySelector('#sheet,.confirm-overlay,.modal-overlay.open,.archive-overlay.open')||document.getElementById('onboarding').style.display!=='none';}
+function onUpdateReady(worker) {
+  updateReady=worker;
+  if (!isBusy()&&(document.hidden||Date.now()-openedAt<15000)) applyUpdate(); else showUpdateBanner();
+}
+function applyUpdate(){if(updateReady)updateReady.postMessage({type:'SKIP_WAITING'});}
+function watchWorker(w){if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)onUpdateReady(w);});}
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(function(reg) {
-    // Check for updates every 60 seconds
-    setInterval(function(){ reg.update(); }, 60000);
-    // Update, das schon beim letzten Mal bereitlag
-    if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
-    // Listen for new service worker
-    reg.addEventListener('updatefound', function() {
-      var newWorker = reg.installing;
-      if (!newWorker) return;
-      newWorker.addEventListener('statechange', function() {
-        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-          showUpdateBanner(newWorker);
-        }
-      });
-    });
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg) {
+    swReg=reg;
+    if (reg.waiting&&navigator.serviceWorker.controller) onUpdateReady(reg.waiting);
+    watchWorker(reg.installing);
+    reg.addEventListener('updatefound',function(){watchWorker(reg.installing);});
+    reg.update().catch(function(){});
+    setInterval(function(){reg.update().catch(function(){});},300000);
   }).catch(function(){});
-  // Reload when new SW takes over
-  var refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function() {
-    if (!refreshing) { refreshing = true; window.location.reload(); }
+  var refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!refreshing){refreshing=true;window.location.reload();}});
+  document.addEventListener('visibilitychange',function(){
+    if (document.hidden) { if (updateReady&&!isBusy()) applyUpdate(); }
+    else { openedAt=Date.now(); if (swReg) swReg.update().catch(function(){}); }
   });
 }
-
-function showUpdateBanner(worker) {
+function showUpdateBanner() {
   if (document.getElementById('updateBanner')) return;
-  var b = document.createElement('div');
-  b.id = 'updateBanner';
-  b.innerHTML = '<span>Update verfügbar!</span><button onclick="applyUpdate()">Jetzt laden</button><button onclick="this.parentElement.remove()" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;padding:0 4px">&times;</button>';
-  b.style.cssText = 'position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 16px;border-radius:12px;display:flex;align-items:center;gap:10px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.3);font-size:0.85rem;font-weight:600';
-  b.querySelector('button').style.cssText = 'background:#fff;color:var(--primary);border:none;padding:6px 14px;border-radius:8px;font-weight:700;font-size:0.82rem;cursor:pointer';
+  var b=document.createElement('div'); b.id='updateBanner'; b.className='update-banner';
+  b.innerHTML='<span>Neue Version da</span><button onclick="applyUpdate()">Jetzt laden</button>';
   document.body.appendChild(b);
-  window._pendingWorker = worker;
 }
-
-function applyUpdate() {
-  if (window._pendingWorker) window._pendingWorker.postMessage({type:'SKIP_WAITING'});
-  var b = document.getElementById('updateBanner');
-  if (b) b.remove();
+// Knopf im Profil
+function checkUpdate() {
+  if (updateReady) { applyUpdate(); return; }
+  if (!swReg) { location.reload(); return; }
+  showToast('Suche nach Updates …');
+  swReg.update().then(function(){
+    if (swReg.installing||swReg.waiting) { openedAt=Date.now(); if (swReg.waiting) onUpdateReady(swReg.waiting); else showToast('Neue Version wird geladen …'); }
+    else showToast('Du hast die neueste Version ('+APP_VERSION+')');
+  }).catch(function(){showToast('Keine Verbindung zum Internet');});
 }
+(function(){try{var v=localStorage.getItem('pbe_version');if(hasProfile&&v!==String(APP_VERSION)){setTimeout(function(){showToast('App aktualisiert ✓ Version '+APP_VERSION);},600);}localStorage.setItem('pbe_version',APP_VERSION);}catch(e){}})();
 </script>
 </body>
 </html>
