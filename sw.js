@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eb-cache-v37';
+const CACHE_NAME = 'eb-cache-v38';
 const ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,13 @@ const ASSETS = [
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache => {
+      const fresh = u => new Request(u, {cache: 'reload'});
+      const images = ASSETS.filter(u => u.includes('rezeptbilder/'));
+      const core = ASSETS.filter(u => !u.includes('rezeptbilder/'));
+      // Ein fehlendes Rezeptbild darf das Update nicht blockieren
+      return Promise.all([cache.addAll(core.map(fresh)), ...images.map(u => cache.add(fresh(u)).catch(() => {}))]);
+    })
   );
   // Kein skipWaiting hier: Update wartet, bis der User im Banner klickt
 });
