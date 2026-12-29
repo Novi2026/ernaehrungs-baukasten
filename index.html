@@ -399,6 +399,17 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .goal-table td:nth-child(2){font-weight:700;color:var(--text)}
 .update-banner{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.3);font-size:.85rem;font-weight:600;white-space:nowrap}
 .update-banner button{background:#fff;color:#477256;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+.goal-line{display:flex;justify-content:space-between;gap:8px;width:calc(100% - 32px);margin:10px 16px 0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-size:.7rem;white-space:nowrap;cursor:pointer}
+.goal-line i,.goal-value i{font-style:normal;font-weight:400;color:#8b8b8b}
+.toggle-group.food-views{width:calc(100% - 32px);margin:10px 16px 0}
+.goal-list{max-width:none;gap:14px;padding:0}
+.goal-label{font-size:.84rem}
+.goal-value{font-size:.74rem;color:var(--text)}
+.goal-value b{font-size:1rem}
+.goal-value i{display:inline-block;margin-left:10px;min-width:88px;text-align:right}
+.goal-bar-range{background:rgba(128,128,128,.32);border:none}
+[data-theme="dark"] .goal-line i,[data-theme="dark"] .goal-value i{color:#858585}
+.tab-bar button{min-width:0}
 </style>
 </head>
 <body>
@@ -501,6 +512,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
   </header>
   <nav class="tab-bar" id="tabBar">
     <button class="active" onclick="switchTab('Woche')" data-tab="Woche"><span class="tab-icon">📅</span>Woche</button>
+    <button onclick="switchTab('Lebensmittel')" data-tab="Lebensmittel"><span class="tab-icon">🥦</span>Lebensmittel</button>
     <button onclick="switchTab('Einkauf')" data-tab="Einkauf"><span class="tab-icon">🛒</span>Einkauf</button>
     <button onclick="switchTab('Rezepte')" data-tab="Rezepte"><span class="tab-icon">🍳</span>Rezepte</button>
     <button onclick="switchTab('Profil')" data-tab="Profil"><span class="tab-icon">👤</span>Profil</button>
@@ -509,23 +521,22 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 
   <div class="tab-content active" id="tabWoche">
     <section class="box">
-      <div class="goal-top" onclick="toggleDashboard()"><div id="goalHead"></div><span class="arrow" id="goalArrow">▼</span></div>
+      <div id="goalHead"></div>
       <div class="chips" id="goalChips"></div>
       <div id="goalBody"><div class="goal-list" id="goalList"></div><div class="water-section" id="waterSection"></div></div>
     </section>
-    <section class="box" id="weekRecipes"></section>
-    <section class="box">
-      <div class="sec-head"><h2>Das esse ich</h2><button class="mini-btn" onclick="toggleCatalog(true)">+ Lebensmittel</button></div>
-      <div id="planList"></div>
+  </div>
+
+  <div class="tab-content" id="tabLebensmittel">
+    <button class="goal-line" id="goalLine" onclick="switchTab('Woche')"></button>
+    <div class="toggle-group wide food-views"><button class="toggle-opt" id="fvPick" onclick="setFoodView('pick')">Aussuchen</button><button class="toggle-opt" id="fvList" onclick="setFoodView('list')"></button></div>
+    <section class="box" id="foodPick">
+      <div class="search-box"><input type="search" id="searchInput" placeholder="Lebensmittel suchen..." oninput="renderCatalog()"></div>
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="food-list" id="foodList"></div>
+      <button class="link-btn" onclick="openCustomModal()">+ Eigenes Lebensmittel anlegen</button>
     </section>
-    <section class="box" id="catalogBox">
-      <div class="goal-top" onclick="toggleCatalog()"><h2 style="font-size:1rem">Lebensmittel-Katalog</h2><span class="arrow" id="catalogArrow">▼</span></div>
-      <div id="catalogBody" style="margin-top:12px">
-        <div class="search-box"><input type="search" id="searchInput" placeholder="Suchen..." oninput="renderCatalog()"></div>
-        <div class="cat-tabs" id="catTabs"></div>
-        <div class="food-list" id="foodList"></div>
-      </div>
-    </section>
+    <section class="box" id="foodChosen"><div id="planList"></div></section>
   </div>
 
   <div class="tab-content" id="tabEinkauf">
@@ -837,7 +848,7 @@ const RECIPE_TEMPLATES = [
 // plan-Eintrag Rezept: {recipeId, portions, week}
 //   - Rezepte bedienen sich an der Liste; nur was fehlt, kommt dazu.
 // ============================================================
-const APP_VERSION = 39; // immer zusammen mit CACHE_NAME in sw.js erhöhen
+const APP_VERSION = 40; // immer zusammen mit CACHE_NAME in sw.js erhöhen
 const STATE_VERSION = 2;
 const TEMPLATE_VERSION = 1; // erhöhen, wenn mitgelieferte Rezepte aktualisiert werden sollen
 const WEEKS = 3;
@@ -859,8 +870,7 @@ let recipeIngRows = [];
 let recipeCatFilter = 'all';
 let activeWeek = 0;
 let activeTab = 'Woche';
-let dashboardOpen = false;
-let catalogOpen = false;
+let foodView = 'pick'; // 'pick' = aussuchen, 'list' = meine Auswahl
 let obStep = 1;
 
 // ===== HELPERS =====
@@ -1225,7 +1235,7 @@ function showMainApp() {
   render();
 }
 function render() {
-  renderWeekSelector(); renderGoals(); renderWater(); renderWeekRecipes(); renderPlan(); renderCatalog();
+  renderWeekSelector(); renderGoals(); renderWater(); renderPlan(); renderCatalog();
   renderShopping(); renderRecipes(); if (activeTab==='Profil') renderProfile();
   saveState();
 }
@@ -1251,13 +1261,13 @@ function goalBar(g) {
   var barMax=Math.max(g.max*1.3,1), fill=Math.min(100,g.val/barMax*100), b=g.buffer||0, status;
   if (g.hardColors) status=(g.val>=Math.round(g.min*(1-b))&&g.val<=Math.round(g.max*(1+b)))?'in-range':(g.val<g.min?'below':'above');
   else status=g.val<g.min?'below':g.val>g.max?(g.stayGreen?'in-range':g.overColor||'above'):'in-range';
-  return '<div class="goal-row"><div class="goal-header"><span class="goal-label">'+esc(g.label)+'</span><span class="goal-value">'+Math.round(g.val)+' / '+g.min+'–'+g.max+' '+g.unit+'</span></div>'+
+  return '<div class="goal-row"><div class="goal-header"><span class="goal-label">'+esc(g.label)+'</span><span class="goal-value"><b>'+Math.round(g.val).toLocaleString('de-DE')+'</b> '+(g.unit==='x'?'Mal':g.unit)+'<i>'+(g.min===g.max?'Ziel '+g.max:g.min.toLocaleString('de-DE')+'–'+g.max.toLocaleString('de-DE'))+'</i></span></div>'+
     '<div class="goal-bar-track"><div class="goal-bar-range" style="left:'+(g.min/barMax*100).toFixed(1)+'%;width:'+((g.max-g.min)/barMax*100).toFixed(1)+'%"></div><div class="goal-bar-fill '+status+'" style="width:'+fill.toFixed(1)+'%"></div></div></div>';
 }
 function renderGoals() {
   var goals=weekGoals(activeWeek), score=Math.round(goals.reduce(function(s,g){return s+goalScore(g);},0)/goals.length*100);
   var color=score<50?'var(--text-muted)':score<80?'var(--accent)':'var(--primary)', circ=2*Math.PI*50;
-  document.getElementById('goalHead').innerHTML='<svg width="44" height="44" viewBox="0 0 120 120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="'+color+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ*(1-score/100)+'"/></svg><div><div>Wochenziele: '+score+' %</div><small>'+(dashboardOpen?'Einklappen':'Alle Ziele ansehen')+'</small></div>';
+  document.getElementById('goalHead').innerHTML='<svg width="44" height="44" viewBox="0 0 120 120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="'+color+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+circ*(1-score/100)+'"/></svg><div><div>Wochenziele: '+score+' %</div><small>'+kwLabel(activeWeek)+'</small></div>';
   // Kurzfassung: was fehlt, was ist zu viel
   var chips=[];
   goals.forEach(function(g){
@@ -1267,10 +1277,15 @@ function renderGoals() {
   });
   document.getElementById('goalChips').innerHTML=chips.length?chips.join(''):'<span class="chip ok">Alle Ziele erreicht ✓</span>';
   document.getElementById('goalList').innerHTML=goals.map(goalBar).join('');
-  document.getElementById('goalBody').style.display=dashboardOpen?'':'none';
-  document.getElementById('goalArrow').classList.toggle('open',dashboardOpen);
+  var k=goals[0], p=goals[1], n=function(v){return Math.round(v).toLocaleString('de-DE');};
+  document.getElementById('goalLine').innerHTML='<span><b>'+score+' %</b></span><span><b>'+n(k.val)+'</b> kcal <i>von '+n(k.min)+'</i></span><span><b>'+n(p.val)+'</b> g Protein <i>von '+n(p.min)+'</i></span>';
 }
-function toggleDashboard(){dashboardOpen=!dashboardOpen;renderGoals();}
+function setFoodView(v){foodView=v;renderFoodView();window.scrollTo(0,0);}
+function renderFoodView() {
+  var n=Object.keys(looseFoods(activeWeek)).length;
+  document.getElementById('fvList').textContent='Meine Auswahl ('+n+')';
+  [['fvPick','foodPick','pick'],['fvList','foodChosen','list']].forEach(function(x){var on=foodView===x[2];document.getElementById(x[0]).classList.toggle('active',on);document.getElementById(x[1]).style.display=on?'':'none';});
+}
 
 const WATER_DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
 function renderWater() {
@@ -1286,14 +1301,6 @@ function recipeCatIcon(id){var c=RECIPE_CATEGORIES.find(function(x){return x.id=
 function recipeImg(r,cls){
   var icon=recipeCatIcon(r.cat);
   return '<div class="'+cls+'"><span>'+icon+'</span>'+(r.img?'<img src="'+esc(r.img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div>';
-}
-function renderWeekRecipes() {
-  var list=weekRecipes(activeWeek);
-  var h='<div class="sec-head"><h2>Rezepte</h2><button class="mini-btn" onclick="switchTab(\'Rezepte\')">+ Rezept</button></div>';
-  if (!list.length) h+='<p class="muted">Noch nichts eingeplant.</p>';
-  else h+='<div class="wr-grid">'+list.map(function(p){var r=getRecipe(p.recipeId),n=recipeNutrition(r);
-    return '<div class="wr-card" onclick="openRecipeDetail(\''+r.id+'\')">'+recipeImg(r,'wr-img')+'<div class="wr-info"><strong>'+esc(r.name)+'</strong><small>'+p.portions+(p.portions===1?' Portion':' Portionen')+' · '+Math.round(n.kcal)+' kcal je Portion</small></div></div>';}).join('')+'</div>';
-  document.getElementById('weekRecipes').innerHTML=h;
 }
 function planRow(e,entry,note,actions) {
   var f=e.food;
@@ -1333,11 +1340,8 @@ function clearWeek() {
 }
 
 // ===== KATALOG =====
-function toggleCatalog(open){catalogOpen=open===undefined?!catalogOpen:open;renderCatalog();if(open){document.getElementById('catalogBox').scrollIntoView({behavior:'smooth',block:'start'});}}
 function renderCatalog() {
-  document.getElementById('catalogBody').style.display=catalogOpen?'':'none';
-  document.getElementById('catalogArrow').classList.toggle('open',catalogOpen);
-  if (!catalogOpen) return;
+  renderFoodView();
   document.getElementById('catTabs').innerHTML=CATEGORIES.map(function(c){return '<button class="cat-tab'+(activeCat===c.id?' active':'')+'" onclick="activeCat=\''+c.id+'\';renderCatalog()">'+c.label+'</button>';}).join('');
   var q=document.getElementById('searchInput').value.trim().toLowerCase(), loose=looseFoods(activeWeek);
   var list=foods.filter(function(f){return !deletedFoods.has(f.id)&&(activeCat==='all'||f.cat===activeCat)&&(!q||f.n.toLowerCase().includes(q));}).sort(function(a,b){return a.n.localeCompare(b.n,'de');});
@@ -1653,7 +1657,7 @@ function copyArchive(i) {
       var b=basisEntry(a.foodId); if(b&&b.portionG===a.portionG&&b.servings===a.servings)return;
       plan.push({foodId:a.foodId,portionG:a.portionG,servings:a.servings,isBasis:false,week:activeWeek});
     });
-    closeArchive();switchTab('Woche');showToast('In '+kwLabel(activeWeek)+' übernommen');render();
+    closeArchive();foodView='list';switchTab('Lebensmittel');showToast('In '+kwLabel(activeWeek)+' übernommen');render();
   }
   if(plan.some(function(p){return !p.isBasis&&p.week===activeWeek;}))confirmBox('In '+kwLabel(activeWeek)+' steht schon etwas. Ersetzen?',[['Ersetzen',go]]);else go();
 }
