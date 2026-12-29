@@ -699,9 +699,11 @@ const FOODS_BASE = [
   {id:'quark',n:'Magerquark',cat:'dairy',k:67,p:12,f:0.3,c:4,fb:0,pr:1,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500},
   {id:'greek_yog',n:'Griech. Joghurt',cat:'dairy',k:97,p:9,f:5,c:3.6,fb:0,pr:2.2,prRef:400,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:400},
   {id:'skyr',n:'Skyr',cat:'dairy',k:63,p:11,f:0.2,c:4,fb:0,pr:1.3,prRef:450,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:450},
-  {id:'cottage',n:'Hüttenkäse',cat:'dairy',k:98,p:11,f:4.3,c:3.4,fb:0,pr:1.5,prRef:200,po:100,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200},
+  {id:'cottage',n:'Hüttenkäse',cat:'dairy',k:91,p:13,f:4,c:1,fb:0,pr:1.5,prRef:200,po:100,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200},
   {id:'gouda',n:'Gouda',cat:'dairy',k:356,p:25,f:27,c:2,fb:0,pr:9,prRef:1000,po:30,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'mozzarella',n:'Mozzarella',cat:'dairy',k:280,p:28,f:17,c:3,fb:0,pr:6,prRef:1000,po:60,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:125},
+  {id:'joghurt_lf',n:'Joghurt 3,8 % 💜',cat:'dairy',k:63,p:3.6,f:3.8,c:3.7,fb:0,pr:0.99,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500},
+  {id:'creme_fraiche_lf',n:'Crème fraîche 💜',cat:'dairy',k:294,p:2.7,f:30,c:2.7,fb:0,pr:1.89,prRef:150,po:30,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150},
+  {id:'mozzarella',n:'Mozzarella 💜',cat:'dairy',k:234,p:17,f:18,c:1,fb:0,pr:1.19,prRef:125,po:62.5,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:125},
   {id:'milk',n:'Milch 1,5%',cat:'dairy',k:47,p:3.4,f:1.5,c:4.9,fb:0,pr:1.1,prRef:1000,po:200,mg:['dairy'],unit:'ml',pieceWeight:null,packageSize:1000},
   {id:'mandelmilch',n:'Mandelmilch Bio',cat:'dairy',k:15,p:0.5,f:1.3,c:0.1,fb:0.3,pr:1.35,prRef:1000,po:200,mg:[],unit:'ml',pieceWeight:null,packageSize:1000},
   {id:'grillkaese',n:'Grillkäse',cat:'dairy',k:323,p:23.5,f:25,c:1,fb:0,pr:2.49,prRef:200,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:200},
@@ -848,7 +850,7 @@ const RECIPE_TEMPLATES = [
 // plan-Eintrag Rezept: {recipeId, portions, week}
 //   - Rezepte bedienen sich an der Liste; nur was fehlt, kommt dazu.
 // ============================================================
-const APP_VERSION = 41; // immer zusammen mit CACHE_NAME in sw.js erhöhen
+const APP_VERSION = 42; // immer zusammen mit CACHE_NAME in sw.js erhöhen
 const STATE_VERSION = 2;
 const TEMPLATE_VERSION = 1; // erhöhen, wenn mitgelieferte Rezepte aktualisiert werden sollen
 const WEEKS = 3;
@@ -880,7 +882,7 @@ function eur(v){return v.toFixed(2).replace('.',',')+'\u00a0€';}
 function fmtG(g,food){
   var ml=food&&food.unit==='ml';
   if(g>=1000) return (Math.round(g/10)/100).toLocaleString('de-DE')+(ml?' l':' kg');
-  return Math.round(g)+(ml?' ml':' g');
+  return (g<100&&g%1===0.5?String(g).replace('.',','):Math.round(g))+(ml?' ml':' g');
 }
 function formatPrice(price,prRef){
   if(prRef===1000)return eur(price)+'/kg';
@@ -888,6 +890,8 @@ function formatPrice(price,prRef){
   return eur(price)+'/'+prRef+' g';
 }
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>t.classList.remove('show'),2000);}
+// Für Suche und Namensvergleich: ohne Akzente und ohne 💜 (= laktosefrei)
+function norm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/💜/gu,'').trim().toLowerCase();}
 function getFood(id) { return foods.find(f=>f.id===id); }
 function getRecipe(id) { return recipes.find(r=>r.id===id); }
 
@@ -1343,8 +1347,8 @@ function clearWeek() {
 function renderCatalog() {
   renderFoodView();
   document.getElementById('catTabs').innerHTML=CATEGORIES.map(function(c){return '<button class="cat-tab'+(activeCat===c.id?' active':'')+'" onclick="activeCat=\''+c.id+'\';renderCatalog()">'+c.label+'</button>';}).join('');
-  var q=document.getElementById('searchInput').value.trim().toLowerCase(), loose=looseFoods(activeWeek);
-  var list=foods.filter(function(f){return !deletedFoods.has(f.id)&&(activeCat==='all'||f.cat===activeCat)&&(!q||f.n.toLowerCase().includes(q));}).sort(function(a,b){return a.n.localeCompare(b.n,'de');});
+  var q=norm(document.getElementById('searchInput').value), loose=looseFoods(activeWeek);
+  var list=foods.filter(function(f){return !deletedFoods.has(f.id)&&(activeCat==='all'||f.cat===activeCat)&&(!q||norm(f.n).includes(q));}).sort(function(a,b){return a.n.localeCompare(b.n,'de');});
   document.getElementById('foodList').innerHTML=list.length?list.map(function(f){var on=loose[f.id];
     return '<div class="food-card" onclick="openFoodSheet(\''+f.id+'\')"><div class="food-main"><div class="food-info"><h4>'+esc(f.n)+'</h4><span class="food-meta">'+f.k+' kcal · '+f.p+' g Protein · '+formatPrice(f.pr,f.prRef)+'</span></div><span class="food-add-btn'+(on?' on':'')+'">'+(on?'✓':'+')+'</span></div></div>';}).join('')
     :'<p class="muted">Nichts gefunden. <button class="mini-btn" onclick="openCustomModal()">Selbst anlegen</button></p>';
@@ -1530,7 +1534,7 @@ function openRecipeModal(id) {
   renderIngRows(); document.getElementById('recipeModal').classList.add('open');
 }
 function closeRecipeModal(){document.getElementById('recipeModal').classList.remove('open');}
-function foodByName(n){n=(n||'').trim().toLowerCase();var l=foods.filter(function(f){return f.n.toLowerCase()===n;});return l.find(function(f){return !deletedFoods.has(f.id);})||l[0];}
+function foodByName(n){n=norm(n);var l=foods.filter(function(f){return norm(f.n)===n;});return l.find(function(f){return !deletedFoods.has(f.id);})||l[0];}
 function renderIngRows() {
   document.getElementById('rmIngredients').innerHTML=recipeIngRows.map(function(row,i){return '<div class="recipe-ing-row"><input list="foodNames" class="ing-name" placeholder="Zutat suchen" value="'+esc(row.name)+'" oninput="recipeIngRows['+i+'].name=this.value;updateRecipeTotals()"><input type="number" inputmode="decimal" class="ing-g" placeholder="g" value="'+row.amountG+'" oninput="recipeIngRows['+i+'].amountG=num(this.value);updateRecipeTotals()"><span>g</span><button onclick="recipeIngRows.splice('+i+',1);renderIngRows()">×</button></div>';}).join('');
   updateRecipeTotals();
