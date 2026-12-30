@@ -114,6 +114,10 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 
 /* ===== SCORE RING ===== */
 .goal-list{display:flex;flex-direction:column;gap:10px;max-width:400px;margin:0 auto;padding:0 4px}
+.goal-row.tap{cursor:pointer}
+.goal-row.tap .goal-label{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--border)}
+.plant-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.plant-row small{color:var(--text-light);text-align:right;font-size:.75rem}
 .goal-row{display:flex;flex-direction:column;gap:3px}
 .goal-header{display:flex;justify-content:space-between;align-items:baseline;font-size:0.8rem}
 .goal-label{font-weight:600;color:var(--text)}
@@ -561,7 +565,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
     <h3 id="customModalTitle">Eigenes Lebensmittel</h3>
     <div class="form-group"><label>Name</label><input id="cfName" placeholder="z.B. Protein-Riegel"></div>
     <div class="form-group"><label>Kategorie</label>
-      <select id="cfCat"><option value="fruit">Obst</option><option value="veg">Gemüse</option><option value="protein">Protein</option><option value="legumes">Hülsenfrüchte</option><option value="grains">Getreide &amp; Beilagen</option><option value="dairy">Milchprodukte</option><option value="fats">Fette &amp; Nüsse</option><option value="other">Sonstiges</option></select>
+      <select id="cfCat"><option value="fruit">Obst</option><option value="veg">Gemüse &amp; Kartoffeln</option><option value="bread">Brot &amp; Brötchen</option><option value="grains">Getreide, Reis &amp; Nudeln</option><option value="legumes">Hülsenfrüchte &amp; Tofu</option><option value="meat">Fleisch &amp; Wurst</option><option value="fish">Fisch</option><option value="dairy">Milch, Käse &amp; Eier</option><option value="nuts">Nüsse &amp; Samen</option><option value="fats">Fette &amp; Soßen</option><option value="sweets">Süßes &amp; Snacks</option><option value="drinks">Getränke</option><option value="other">Sonstiges</option></select>
     </div>
     <div class="form-row">
       <div class="form-group"><label>kcal / 100g</label><input id="cfKcal" type="number" step="1"></div>
@@ -589,6 +593,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
         <label style="display:flex;align-items:center;gap:5px;font-size:0.82rem;font-weight:400;cursor:pointer"><input type="checkbox" id="cfMgDairy" style="width:16px;height:16px;accent-color:var(--primary)"> Milch</label>
       </div>
     </div>
+    <div class="form-group"><label>Pflanzen darin (mit Komma trennen)</label><input id="cfPl" placeholder="z.B. Hafer, Leinsamen"></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeCustomModal()">Abbrechen</button>
       <button class="btn-save" id="cfSaveBtn" onclick="saveCustomFood()">Speichern</button>
@@ -625,138 +630,149 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
 <script>
 const FOODS_BASE = [
-  {id:'apple',n:'Äpfel',cat:'fruit',k:52,p:0.3,f:0.2,c:14,fb:2.4,pr:2,prRef:1000,po:150,mg:['berries'],unit:'stueck',pieceWeight:150,packageSize:1000},
-  {id:'banana',n:'Bananen',cat:'fruit',k:89,p:1.1,f:0.3,c:23,fb:2.6,pr:1.5,prRef:1000,po:120,mg:[],unit:'stueck',pieceWeight:120,packageSize:1000},
-  {id:'berries',n:'Beeren-Mix',cat:'fruit',k:57,p:0.7,f:0.3,c:14,fb:2,pr:8,prRef:1000,po:125,mg:['berries'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'orange',n:'Orangen',cat:'fruit',k:47,p:0.9,f:0.1,c:12,fb:2.4,pr:2.5,prRef:1000,po:150,mg:['berries'],unit:'stueck',pieceWeight:180,packageSize:1000},
-  {id:'kiwi',n:'Kiwi',cat:'fruit',k:61,p:1.1,f:0.5,c:15,fb:3,pr:4,prRef:1000,po:75,mg:['berries'],unit:'stueck',pieceWeight:75,packageSize:500},
-  {id:'grapes',n:'Trauben',cat:'fruit',k:69,p:0.7,f:0.2,c:18,fb:0.9,pr:3,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'strawberries',n:'Erdbeeren',cat:'fruit',k:35,p:0.8,f:0.4,c:5.5,fb:1.6,pr:4.99,prRef:1000,po:100,mg:['berries'],unit:'g',pieceWeight:null,packageSize:1000},
-  {id:'blueberries',n:'Heidelbeeren',cat:'fruit',k:46,p:0.6,f:0.6,c:6.1,fb:4.9,pr:3.99,prRef:400,po:100,mg:['berries'],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'raspberries',n:'Himbeeren',cat:'fruit',k:43,p:1.3,f:0.3,c:4.8,fb:4.7,pr:1.99,prRef:120,po:120,mg:['berries'],unit:'g',pieceWeight:null,packageSize:120},
-  {id:'nectarine',n:'Nektarine',cat:'fruit',k:60,p:0.9,f:0.1,c:12.4,fb:2.2,pr:2.99,prRef:1000,po:100,mg:[],unit:'stueck',pieceWeight:150,packageSize:1000},
-  {id:'fruchtmus',n:'Fruchtmus',cat:'fruit',k:63,p:0.7,f:0.5,c:12,fb:1.5,pr:1.49,prRef:360,po:60,mg:[],unit:'g',pieceWeight:null,packageSize:360},
-  {id:'mango',n:'Mango',cat:'fruit',k:60,p:0.8,f:0.4,c:15,fb:1.6,pr:5,prRef:1000,po:150,mg:[],unit:'stueck',pieceWeight:300,packageSize:300},
-  {id:'white_cabbage',n:'Weißkohl',cat:'veg',k:25,p:1.3,f:0.2,c:4.2,fb:3,pr:1.49,prRef:1500,po:250,mg:['greens'],unit:'g',pieceWeight:null,packageSize:1500},
-  {id:'pointed_cabbage',n:'Spitzkohl (weiß)',cat:'veg',k:23,p:2.1,f:0.3,c:3,fb:2.5,pr:1.59,prRef:1000,po:250,mg:['greens'],unit:'g',pieceWeight:null,packageSize:1000},
-  {id:'ground_turkey',n:'Putenhackfleisch (gewürzt)',cat:'protein',k:161,p:17.4,f:9.8,c:0.7,fb:0,pr:2.49,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'ground_beef',n:'Rinderhackfleisch (mager)',cat:'protein',k:125,p:20,f:5,c:0,fb:0,pr:5.99,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'veg_broth',n:'Gemüsebrühe (zubereitet)',cat:'other',k:4,p:0.1,f:0.1,c:0.5,fb:0,pr:0.15,prRef:1000,po:250,mg:[],unit:'ml',pieceWeight:null,packageSize:1000},
-  {id:'onion',n:'Zwiebeln',cat:'veg',k:28,p:1.2,f:0.2,c:4.9,fb:1.4,pr:1.99,prRef:1000,po:80,mg:[],unit:'stueck',pieceWeight:75,packageSize:1000},
-  {id:'garlic',n:'Knoblauch (frisch)',cat:'veg',k:141,p:6.1,f:0.1,c:28.4,fb:1.8,pr:0.79,prRef:100,po:5,mg:[],unit:'g',pieceWeight:null,packageSize:100},
-  {id:'tomato_chunks',n:'Tomaten stückig (Dose)',cat:'veg',k:24,p:1.2,f:0.2,c:3.9,fb:1.1,pr:0.99,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'tomato_paste',n:'Tomatenmark',cat:'veg',k:91,p:4.8,f:0.5,c:14.7,fb:4,pr:1.29,prRef:200,po:30,mg:[],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'tortilla',n:'Tortilla-Wraps (Vollkorn)',cat:'grains',k:300,p:8,f:7,c:50,fb:3.5,pr:1.49,prRef:370,po:124,mg:['wholegrains'],unit:'stueck',pieceWeight:62,packageSize:370},
-  {id:'pear',n:'Birnen',cat:'fruit',k:58,p:0.4,f:0.1,c:15,fb:3.1,pr:2,prRef:1000,po:150,mg:[],unit:'stueck',pieceWeight:180,packageSize:1000},
-  {id:'watermelon',n:'Wassermelone',cat:'fruit',k:39,p:0.6,f:0.2,c:8,fb:0.2,pr:1.49,prRef:1000,po:100,mg:['fruit'],unit:'g',pieceWeight:null,packageSize:1000},
-  {id:'broccoli',n:'Brokkoli',cat:'veg',k:34,p:2.8,f:0.4,c:7,fb:2.6,pr:2.5,prRef:1000,po:200,mg:['greens'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'spinach',n:'Spinat',cat:'veg',k:23,p:2.9,f:0.4,c:3.6,fb:2.2,pr:2.5,prRef:1000,po:150,mg:['greens'],unit:'g',pieceWeight:null,packageSize:450},
-  {id:'bellpepper',n:'Paprika',cat:'veg',k:31,p:1,f:0.3,c:6,fb:1.7,pr:3.5,prRef:1000,po:150,mg:['orange'],unit:'stueck',pieceWeight:160,packageSize:500},
-  {id:'tomato',n:'Tomaten',cat:'veg',k:18,p:0.9,f:0.2,c:3.9,fb:1.2,pr:2.5,prRef:1000,po:150,mg:['orange'],unit:'stueck',pieceWeight:80,packageSize:500},
-  {id:'carrot',n:'Karotten',cat:'veg',k:41,p:0.9,f:0.2,c:10,fb:2.8,pr:1.5,prRef:1000,po:150,mg:['orange'],unit:'stueck',pieceWeight:80,packageSize:1000},
-  {id:'zucchini',n:'Zucchini',cat:'veg',k:17,p:1.2,f:0.3,c:3.1,fb:1,pr:2,prRef:1000,po:200,mg:[],unit:'stueck',pieceWeight:200,packageSize:1000},
-  {id:'sweetpotato',n:'Süßkartoffel',cat:'veg',k:86,p:1.6,f:0.1,c:20,fb:3,pr:3,prRef:1000,po:200,mg:['orange'],unit:'stueck',pieceWeight:200,packageSize:1000},
-  {id:'cucumber',n:'Gurke',cat:'veg',k:15,p:0.7,f:0.1,c:3.6,fb:0.5,pr:1.5,prRef:1000,po:150,mg:[],unit:'stueck',pieceWeight:400,packageSize:400},
-  {id:'cauliflower',n:'Blumenkohl',cat:'veg',k:25,p:1.9,f:0.3,c:5,fb:2,pr:2.5,prRef:1000,po:200,mg:[],unit:'stueck',pieceWeight:600,packageSize:600},
-  {id:'mushroom',n:'Champignons',cat:'veg',k:22,p:3.1,f:0.3,c:3.3,fb:1,pr:4,prRef:1000,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'kale',n:'Grünkohl',cat:'veg',k:49,p:4.3,f:0.9,c:8.7,fb:3.6,pr:3,prRef:1000,po:150,mg:['greens'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'iceberg',n:'Eisbergsalat',cat:'veg',k:15,p:1,f:0.2,c:1.6,fb:1.1,pr:0.89,prRef:500,po:100,mg:['veg'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'kohlrabi',n:'Kohlrabi',cat:'veg',k:28,p:1.9,f:0.2,c:3.7,fb:1.5,pr:0.59,prRef:350,po:350,mg:['veg'],unit:'stueck',pieceWeight:350,packageSize:350},
-  {id:'spring_onion',n:'Frühlingszwiebeln',cat:'veg',k:47,p:0.9,f:0.3,c:8.5,fb:2.8,pr:0.79,prRef:120,po:60,mg:['veg'],unit:'g',pieceWeight:null,packageSize:120},
-  {id:'chicken',n:'Hähnchenbrust',cat:'protein',k:165,p:31,f:3.6,c:0,fb:0,pr:9,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'salmon',n:'Lachs',cat:'protein',k:208,p:20,f:13,c:0,fb:0,pr:18,prRef:1000,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'tuna_can',n:'Thunfisch (Dose)',cat:'protein',k:116,p:26,f:1,c:0,fb:0,pr:1.5,prRef:150,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:150},
-  {id:'eggs',n:'Eier',cat:'protein',k:155,p:13,f:11,c:1.1,fb:0,pr:0.35,prRef:60,po:120,mg:[],unit:'stueck',pieceWeight:60,packageSize:600},
-  {id:'beef',n:'Rindfleisch (mager)',cat:'protein',k:158,p:26,f:5.5,c:0,fb:0,pr:15,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'turkey',n:'Putenbrust',cat:'protein',k:135,p:30,f:1.5,c:0,fb:0,pr:10,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'shrimp',n:'Garnelen',cat:'protein',k:99,p:24,f:0.3,c:0.2,fb:0,pr:14,prRef:1000,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'tofu',n:'Tofu',cat:'protein',k:76,p:8,f:4.8,c:1.9,fb:0.3,pr:4.5,prRef:1000,po:150,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'geflugelsalami',n:'Geflügelsalami',cat:'protein',k:219,p:22,f:14,c:1,fb:0.4,pr:2.49,prRef:130,po:130,mg:[],unit:'g',pieceWeight:null,packageSize:130},
-  {id:'geflugel_wiener',n:'Geflügel-Wiener',cat:'protein',k:204,p:14,f:15.9,c:1,fb:0.3,pr:2.79,prRef:200,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'proteinpudding',n:'Proteinpudding',cat:'protein',k:76,p:10,f:1.5,c:5.5,fb:0,pr:0.89,prRef:200,po:200,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'schinkenwuerfel',n:'Schinkenwürfel leicht',cat:'protein',k:128,p:24,f:3,c:1,fb:0.5,pr:1.99,prRef:150,po:75,mg:[],unit:'g',pieceWeight:null,packageSize:150},
-  {id:'puten_ministeaks',n:'Puten Ministeaks',cat:'protein',k:110,p:23,f:2,c:0,fb:0,pr:4.99,prRef:400,po:400,mg:[],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'red_lentils',n:'Rote Linsen',cat:'legumes',k:353,p:25,f:1,c:60,fb:11,pr:3.5,prRef:1000,po:80,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'chickpeas',n:'Kichererbsen (Dose)',cat:'legumes',k:119,p:7,f:2.6,c:18,fb:5,pr:1.3,prRef:240,po:240,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:240},
-  {id:'kidney',n:'Kidneybohnen (Dose)',cat:'legumes',k:127,p:8,f:0.5,c:22,fb:7,pr:1.2,prRef:240,po:240,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:240},
-  {id:'edamame',n:'Edamame (TK)',cat:'legumes',k:122,p:11,f:5,c:9,fb:5,pr:5,prRef:1000,po:100,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'linsenwaffeln',n:'Linsenwaffeln',cat:'legumes',k:369,p:21.8,f:1.3,c:65,fb:5,pr:1.29,prRef:100,po:7,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:100},
-  {id:'flohsamenschalen',n:'Flohsamenschalen',cat:'legumes',k:191,p:1,f:0.2,c:2.2,fb:88,pr:5.25,prRef:200,po:10,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'gruene_linsen',n:'Grüne Tellerlinsen',cat:'legumes',k:312,p:24.3,f:1.6,c:39,fb:22,pr:1.99,prRef:500,po:40,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'edamame_roasted',n:'Edamame geröstet & gesalzen',cat:'legumes',k:428,p:43,f:18,c:16,fb:15,pr:2.99,prRef:200,po:20,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'oats',n:'Haferflocken',cat:'grains',k:379,p:13,f:7,c:67,fb:10,pr:2,prRef:1000,po:50,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'rice',n:'Vollkornreis',cat:'grains',k:362,p:7.5,f:2.7,c:76,fb:3.5,pr:3,prRef:1000,po:75,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:1000},
-  {id:'pasta',n:'Vollkornnudeln',cat:'grains',k:348,p:13,f:2.5,c:65,fb:5,pr:2.5,prRef:1000,po:80,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'quinoa',n:'Quinoa',cat:'grains',k:368,p:14,f:6,c:64,fb:7,pr:6,prRef:1000,po:60,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'potato',n:'Kartoffeln',cat:'grains',k:77,p:2,f:0.1,c:17,fb:2.2,pr:1.5,prRef:1000,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:2000},
-  {id:'bread',n:'Vollkornbrot',cat:'grains',k:247,p:8,f:3,c:46,fb:6,pr:3,prRef:1000,po:60,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'couscous',n:'Couscous',cat:'grains',k:376,p:13,f:0.6,c:77,fb:2,pr:3.5,prRef:1000,po:60,mg:[],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'saatenbrot',n:'Meister-Saaten-Brot',cat:'grains',k:244,p:8.5,f:5.5,c:37,fb:4.4,pr:1.99,prRef:750,po:85,mg:[],unit:'g',pieceWeight:null,packageSize:750},
-  {id:'dinkel',n:'Dinkel (Getreide)',cat:'grains',k:353,p:14,f:2.6,c:64,fb:8.4,pr:1.75,prRef:1000,po:33,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:1000},
-  {id:'buchweizen',n:'Buchweizen',cat:'grains',k:340,p:12.6,f:2.9,c:62,fb:7.4,pr:1.99,prRef:1000,po:50,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:1000},
-  {id:'hafer',n:'Hafer (Getreide)',cat:'grains',k:349,p:11,f:7.1,c:56,fb:9.7,pr:1.25,prRef:500,po:33,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'bauernkruste',n:'Bauernkruste',cat:'grains',k:237,p:8,f:2.7,c:43,fb:4.4,pr:1.99,prRef:600,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:600},
-  {id:'quark',n:'Magerquark',cat:'dairy',k:67,p:12,f:0.3,c:4,fb:0,pr:1,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'greek_yog',n:'Griech. Joghurt',cat:'dairy',k:97,p:9,f:5,c:3.6,fb:0,pr:2.2,prRef:400,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'skyr',n:'Skyr',cat:'dairy',k:63,p:11,f:0.2,c:4,fb:0,pr:1.3,prRef:450,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:450},
-  {id:'cottage',n:'Hüttenkäse',cat:'dairy',k:91,p:13,f:4,c:1,fb:0,pr:1.5,prRef:200,po:100,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'gouda',n:'Gouda',cat:'dairy',k:356,p:25,f:27,c:2,fb:0,pr:9,prRef:1000,po:30,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:400},
-  {id:'joghurt_lf',n:'Joghurt 3,8 % 💜',cat:'dairy',k:63,p:3.6,f:3.8,c:3.7,fb:0,pr:0.99,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'creme_fraiche_lf',n:'Crème fraîche 💜',cat:'dairy',k:294,p:2.7,f:30,c:2.7,fb:0,pr:1.89,prRef:150,po:30,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150},
-  {id:'mozzarella',n:'Mozzarella 💜',cat:'dairy',k:234,p:17,f:18,c:1,fb:0,pr:1.19,prRef:125,po:62.5,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:125},
-  {id:'milk',n:'Milch 1,5%',cat:'dairy',k:47,p:3.4,f:1.5,c:4.9,fb:0,pr:1.1,prRef:1000,po:200,mg:['dairy'],unit:'ml',pieceWeight:null,packageSize:1000},
-  {id:'mandelmilch',n:'Mandelmilch Bio',cat:'dairy',k:15,p:0.5,f:1.3,c:0.1,fb:0.3,pr:1.35,prRef:1000,po:200,mg:[],unit:'ml',pieceWeight:null,packageSize:1000},
-  {id:'grillkaese',n:'Grillkäse',cat:'dairy',k:323,p:23.5,f:25,c:1,fb:0,pr:2.49,prRef:200,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'dattel_curry',n:'Dattel-Curry Dip',cat:'dairy',k:274,p:3.5,f:22.8,c:12.9,fb:1.3,pr:1.49,prRef:150,po:75,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150},
-  {id:'quarkcreme',n:'Quarkcreme',cat:'dairy',k:67,p:12.4,f:0.5,c:3.2,fb:0,pr:0.79,prRef:200,po:200,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'feta',n:'Feta',cat:'dairy',k:276,p:16.5,f:23,c:0.7,fb:0,pr:1.79,prRef:200,po:100,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'patros_leicht',n:'Patros Leicht',cat:'dairy',k:220,p:20,f:15,c:0.6,fb:0,pr:1.99,prRef:150,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150},
-  {id:'olive_oil',n:'Olivenöl',cat:'fats',k:884,p:0,f:100,c:0,fb:0,pr:7,prRef:920,po:10,mg:[],unit:'ml',pieceWeight:null,packageSize:500},
-  {id:'avocado',n:'Avocado',cat:'fats',k:160,p:2,f:15,c:9,fb:7,pr:1.5,prRef:150,po:75,mg:[],unit:'stueck',pieceWeight:150,packageSize:150},
-  {id:'almonds',n:'Mandeln',cat:'fats',k:579,p:21,f:49,c:22,fb:12,pr:12,prRef:1000,po:25,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'walnuts',n:'Walnüsse',cat:'fats',k:654,p:15,f:65,c:14,fb:7,pr:14,prRef:1000,po:25,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'flaxseed',n:'Leinsamen',cat:'fats',k:534,p:18,f:42,c:29,fb:27,pr:4,prRef:1000,po:10,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'chia',n:'Chiasamen',cat:'fats',k:486,p:17,f:31,c:42,fb:34,pr:10,prRef:1000,po:15,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:250},
-  {id:'peanut_butter',n:'Erdnussbutter',cat:'fats',k:588,p:25,f:50,c:20,fb:6,pr:5,prRef:350,po:15,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:350},
-  {id:'mandeln_geroestet',n:'Mandeln geröstet & gesalzen',cat:'fats',k:643,p:24.9,f:56,c:5.8,fb:8,pr:2.19,prRef:150,po:33,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:150},
-  {id:'mandeln_honig',n:'Mandeln Honig & Salz',cat:'fats',k:545,p:17.2,f:35.8,c:35.7,fb:5.5,pr:2.19,prRef:150,po:33,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:150},
-  {id:'erdnussmus',n:'Erdnussmus gesalzen',cat:'fats',k:619,p:27,f:50,c:13,fb:9.7,pr:4.99,prRef:500,po:20,mg:[],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'hanfsamen',n:'Hanfsamen',cat:'fats',k:611,p:33,f:51,c:2.4,fb:3.9,pr:2.95,prRef:200,po:15,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:200},
-  {id:'kuerbiskerne',n:'Kürbiskerne',cat:'fats',k:595,p:37,f:48,c:1.3,fb:6.3,pr:2.05,prRef:225,po:10,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:225},
-  {id:'sonnenblumenkerne',n:'Sonnenblumenkerne',cat:'fats',k:609,p:27,f:49,c:12,fb:6.3,pr:1.35,prRef:500,po:10,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'butter',n:'Butter',cat:'fats',k:748,p:0.7,f:82.5,c:0.7,fb:0,pr:1.99,prRef:250,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:250},
-  {id:'honey',n:'Honig',cat:'other',k:304,p:0.3,f:0,c:82,fb:0,pr:8,prRef:1000,po:15,mg:[],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'protein_powder',n:'Proteinpulver',cat:'other',k:390,p:80,f:5,c:5,fb:0,pr:25,prRef:1000,po:30,mg:[],unit:'g',pieceWeight:null,packageSize:1000},
-  {id:'dark_choc',n:'Zartbitterschokolade',cat:'other',k:546,p:5,f:31,c:60,fb:7,pr:2,prRef:100,po:20,mg:[],unit:'g',pieceWeight:null,packageSize:100},
-  {id:'hohes_c',n:'Hohes C Eisen',cat:'other',k:42,p:0,f:0,c:9.8,fb:0,pr:1.44,prRef:1000,po:150,mg:[],unit:'ml',pieceWeight:null,packageSize:1000},
-  {id:'datteln',n:'Datteln',cat:'other',k:284,p:2.3,f:0.5,c:64.5,fb:8.5,pr:1.49,prRef:250,po:5,mg:['fruit'],unit:'g',pieceWeight:null,packageSize:250},
-  {id:'hollandaise',n:'Hollandaise leicht',cat:'other',k:94,p:0.5,f:7.6,c:5.6,fb:0.5,pr:1.29,prRef:250,po:125,mg:[],unit:'g',pieceWeight:null,packageSize:250},
-  {id:'nutella',n:'Nutella',cat:'other',k:547,p:6.6,f:31.8,c:56.9,fb:0,pr:2.99,prRef:500,po:25,mg:[],unit:'g',pieceWeight:null,packageSize:500},
-  {id:'kinder_bueno',n:'Kinder Bueno',cat:'other',k:574,p:8.6,f:37.3,c:49.5,fb:0,pr:3.29,prRef:172,po:21,mg:[],unit:'g',pieceWeight:null,packageSize:172},
-  {id:'schoki_70',n:'Schoki 70% Edelbitter',cat:'other',k:545,p:8.4,f:40,c:31.9,fb:11.7,pr:1.99,prRef:125,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:125},
-  {id:'more_protein',n:'More Protein Haselnuss-Nougat',cat:'other',k:373,p:75,f:4.3,c:5,fb:1.9,pr:34.99,prRef:600,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:600},
-  {id:'dessertsauce',n:'Dessertsauce (Kakao)',cat:'other',k:735,p:3.5,f:58.9,c:45.5,fb:3.9,pr:2.49,prRef:259,po:9,mg:[],unit:'g',pieceWeight:null,packageSize:259},
-  {id:'ahornsirup',n:'Ahornsirup',cat:'other',k:355,p:1.2,f:0,c:87.6,fb:0,pr:2.99,prRef:200,po:10,mg:[],unit:'ml',pieceWeight:null,packageSize:200},
-  {id:'pb_balls',n:'Peanut Butter Balls Bars',cat:'other',k:443,p:6.5,f:19,c:56,fb:11,pr:1.99,prRef:120,po:24,mg:[],unit:'g',pieceWeight:null,packageSize:120},
-  {id:'granola_riegel',n:'Granola Riegel MadeGood',cat:'other',k:437,p:7.7,f:12,c:71,fb:6.2,pr:1.99,prRef:144,po:24,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:144},
-  {id:'milka_darkmilk',n:'Milka darkmilk Nougat-Creme',cat:'other',k:575,p:6.9,f:39,c:47,fb:4,pr:1.99,prRef:85,po:17,mg:[],unit:'g',pieceWeight:null,packageSize:85},
-  {id:'bier_blanc',n:'Bier Blanc 1664',cat:'other',k:45,p:0.5,f:0.1,c:3.3,fb:0,pr:1,prRef:330,po:330,mg:[],unit:'ml',pieceWeight:null,packageSize:330},
-  {id:'erdinger_af',n:'Erdinger Alkoholfrei Grapefruit',cat:'other',k:25,p:0,f:0,c:5.7,fb:0,pr:1,prRef:330,po:330,mg:[],unit:'ml',pieceWeight:null,packageSize:330},
+  {id:'apple',n:'Äpfel',cat:'fruit',k:52,p:0.3,f:0.2,c:14,fb:2.4,pr:2,prRef:1000,po:150,mg:['berries'],unit:'stueck',pieceWeight:150,packageSize:1000,pl:['Apfel']},
+  {id:'banana',n:'Bananen',cat:'fruit',k:89,p:1.1,f:0.3,c:23,fb:2.6,pr:1.5,prRef:1000,po:120,mg:[],unit:'stueck',pieceWeight:120,packageSize:1000,pl:['Banane']},
+  {id:'orange',n:'Orangen',cat:'fruit',k:47,p:0.9,f:0.1,c:12,fb:2.4,pr:2.5,prRef:1000,po:150,mg:['berries'],unit:'stueck',pieceWeight:180,packageSize:1000,pl:['Orange']},
+  {id:'kiwi',n:'Kiwi',cat:'fruit',k:61,p:1.1,f:0.5,c:15,fb:3,pr:4,prRef:1000,po:75,mg:['berries'],unit:'stueck',pieceWeight:75,packageSize:500,pl:['Kiwi']},
+  {id:'grapes',n:'Trauben',cat:'fruit',k:69,p:0.7,f:0.2,c:18,fb:0.9,pr:3,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:['Trauben']},
+  {id:'strawberries',n:'Erdbeeren',cat:'fruit',k:35,p:0.8,f:0.4,c:5.5,fb:1.6,pr:4.99,prRef:1000,po:100,mg:['berries'],unit:'g',pieceWeight:null,packageSize:1000,pl:['Erdbeeren']},
+  {id:'blueberries',n:'Heidelbeeren',cat:'fruit',k:46,p:0.6,f:0.6,c:6.1,fb:4.9,pr:3.99,prRef:400,po:100,mg:['berries'],unit:'g',pieceWeight:null,packageSize:400,pl:['Heidelbeeren']},
+  {id:'raspberries',n:'Himbeeren',cat:'fruit',k:43,p:1.3,f:0.3,c:4.8,fb:4.7,pr:1.99,prRef:120,po:120,mg:['berries'],unit:'g',pieceWeight:null,packageSize:120,pl:['Himbeeren']},
+  {id:'nectarine',n:'Nektarine',cat:'fruit',k:60,p:0.9,f:0.1,c:12.4,fb:2.2,pr:2.99,prRef:1000,po:100,mg:[],unit:'stueck',pieceWeight:150,packageSize:1000,pl:['Nektarine']},
+  {id:'fruchtmus',n:'Fruchtmus Pflaume',cat:'fruit',k:70,p:0.8,f:0.3,c:17.4,fb:1.6,pr:0,prRef:360,po:60,mg:[],unit:'g',pieceWeight:null,packageSize:360,pl:['Pflaume']},
+  {id:'fruchtmus_kirsche',n:'Fruchtmus Kirsche',cat:'fruit',k:89,p:1.2,f:0.2,c:22.6,fb:2.4,pr:0,prRef:360,po:60,mg:[],unit:'g',pieceWeight:null,packageSize:360,pl:['Kirsche']},
+  {id:'mango',n:'Mango',cat:'fruit',k:60,p:0.8,f:0.4,c:15,fb:1.6,pr:5,prRef:1000,po:150,mg:[],unit:'stueck',pieceWeight:300,packageSize:300,pl:['Mango']},
+  {id:'white_cabbage',n:'Weißkohl',cat:'veg',k:25,p:1.3,f:0.2,c:4.2,fb:3,pr:1.49,prRef:1500,po:250,mg:['greens'],unit:'g',pieceWeight:null,packageSize:1500,pl:['Weißkohl']},
+  {id:'pointed_cabbage',n:'Spitzkohl (weiß)',cat:'veg',k:23,p:2.1,f:0.3,c:3,fb:2.5,pr:1.59,prRef:1000,po:250,mg:['greens'],unit:'g',pieceWeight:null,packageSize:1000,pl:['Spitzkohl']},
+  {id:'ground_turkey',n:'Putenhackfleisch (gewürzt)',cat:'meat',k:161,p:17.4,f:9.8,c:0.7,fb:0,pr:2.49,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'ground_beef',n:'Rinderhackfleisch (mager)',cat:'meat',k:125,p:20,f:5,c:0,fb:0,pr:5.99,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'veg_broth',n:'Gemüsebrühe (zubereitet)',cat:'other',k:4,p:0.1,f:0.1,c:0.5,fb:0,pr:0.15,prRef:1000,po:250,mg:[],unit:'ml',pieceWeight:null,packageSize:1000,pl:[]},
+  {id:'onion',n:'Zwiebeln',cat:'veg',k:28,p:1.2,f:0.2,c:4.9,fb:1.4,pr:1.99,prRef:1000,po:80,mg:[],unit:'stueck',pieceWeight:75,packageSize:1000,pl:['Zwiebel']},
+  {id:'garlic',n:'Knoblauch (frisch)',cat:'veg',k:141,p:6.1,f:0.1,c:28.4,fb:1.8,pr:0.79,prRef:100,po:5,mg:[],unit:'g',pieceWeight:null,packageSize:100,pl:['Knoblauch']},
+  {id:'tomato_chunks',n:'Tomaten stückig (Dose)',cat:'veg',k:24,p:1.2,f:0.2,c:3.9,fb:1.1,pr:0.99,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:['Tomate']},
+  {id:'tomato_paste',n:'Tomatenmark',cat:'veg',k:91,p:4.8,f:0.5,c:14.7,fb:4,pr:1.29,prRef:200,po:30,mg:[],unit:'g',pieceWeight:null,packageSize:200,pl:['Tomate']},
+  {id:'tortilla',n:'Tortilla-Wraps (Vollkorn)',cat:'bread',k:300,p:8,f:7,c:50,fb:3.5,pr:1.49,prRef:370,po:124,mg:['wholegrains'],unit:'stueck',pieceWeight:62,packageSize:370,pl:['Weizen']},
+  {id:'pear',n:'Birnen',cat:'fruit',k:58,p:0.4,f:0.1,c:15,fb:3.1,pr:2,prRef:1000,po:150,mg:[],unit:'stueck',pieceWeight:180,packageSize:1000,pl:['Birne']},
+  {id:'watermelon',n:'Wassermelone',cat:'fruit',k:39,p:0.6,f:0.2,c:8,fb:0.2,pr:1.49,prRef:1000,po:100,mg:['fruit'],unit:'g',pieceWeight:null,packageSize:1000,pl:['Wassermelone']},
+  {id:'broccoli',n:'Brokkoli',cat:'veg',k:34,p:2.8,f:0.4,c:7,fb:2.6,pr:2.5,prRef:1000,po:200,mg:['greens'],unit:'g',pieceWeight:null,packageSize:500,pl:['Brokkoli']},
+  {id:'spinach',n:'Spinat',cat:'veg',k:23,p:2.9,f:0.4,c:3.6,fb:2.2,pr:2.5,prRef:1000,po:150,mg:['greens'],unit:'g',pieceWeight:null,packageSize:450,pl:['Spinat']},
+  {id:'bellpepper',n:'Paprika',cat:'veg',k:31,p:1,f:0.3,c:6,fb:1.7,pr:3.5,prRef:1000,po:150,mg:['orange'],unit:'stueck',pieceWeight:160,packageSize:500,pl:['Paprika']},
+  {id:'tomato',n:'Tomaten',cat:'veg',k:18,p:0.9,f:0.2,c:3.9,fb:1.2,pr:2.5,prRef:1000,po:150,mg:['orange'],unit:'stueck',pieceWeight:80,packageSize:500,pl:['Tomate']},
+  {id:'carrot',n:'Karotten',cat:'veg',k:41,p:0.9,f:0.2,c:10,fb:2.8,pr:1.5,prRef:1000,po:150,mg:['orange'],unit:'stueck',pieceWeight:80,packageSize:1000,pl:['Karotte']},
+  {id:'zucchini',n:'Zucchini',cat:'veg',k:17,p:1.2,f:0.3,c:3.1,fb:1,pr:2,prRef:1000,po:200,mg:[],unit:'stueck',pieceWeight:200,packageSize:1000,pl:['Zucchini']},
+  {id:'sweetpotato',n:'Süßkartoffel',cat:'veg',k:86,p:1.6,f:0.1,c:20,fb:3,pr:3,prRef:1000,po:200,mg:['orange'],unit:'stueck',pieceWeight:200,packageSize:1000,pl:['Süßkartoffel']},
+  {id:'cucumber',n:'Gurke',cat:'veg',k:15,p:0.7,f:0.1,c:3.6,fb:0.5,pr:1.11,prRef:400,po:150,mg:[],unit:'stueck',pieceWeight:400,packageSize:400,pl:['Gurke']},
+  {id:'cauliflower',n:'Blumenkohl',cat:'veg',k:25,p:1.9,f:0.3,c:5,fb:2,pr:2.5,prRef:1000,po:200,mg:[],unit:'stueck',pieceWeight:600,packageSize:600,pl:['Blumenkohl']},
+  {id:'mushroom',n:'Champignons',cat:'veg',k:22,p:3.1,f:0.3,c:3.3,fb:1,pr:4,prRef:1000,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:['Champignons']},
+  {id:'kale',n:'Grünkohl',cat:'veg',k:49,p:4.3,f:0.9,c:8.7,fb:3.6,pr:3,prRef:1000,po:150,mg:['greens'],unit:'g',pieceWeight:null,packageSize:500,pl:['Grünkohl']},
+  {id:'iceberg',n:'Eisbergsalat',cat:'veg',k:15,p:1,f:0.2,c:1.6,fb:1.1,pr:0.89,prRef:500,po:100,mg:['veg'],unit:'g',pieceWeight:null,packageSize:500,pl:['Eisbergsalat']},
+  {id:'kohlrabi',n:'Kohlrabi',cat:'veg',k:28,p:1.9,f:0.2,c:3.7,fb:1.5,pr:0.55,prRef:350,po:350,mg:['veg'],unit:'stueck',pieceWeight:350,packageSize:350,pl:['Kohlrabi']},
+  {id:'spring_onion',n:'Frühlingszwiebeln',cat:'veg',k:47,p:0.9,f:0.3,c:8.5,fb:2.8,pr:0.79,prRef:120,po:60,mg:['veg'],unit:'g',pieceWeight:null,packageSize:120,pl:['Frühlingszwiebel']},
+  {id:'chicken',n:'Hähnchenbrust',cat:'meat',k:165,p:31,f:3.6,c:0,fb:0,pr:9,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'salmon',n:'Lachs',cat:'fish',k:208,p:20,f:13,c:0,fb:0,pr:18,prRef:1000,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'tuna_can',n:'Thunfisch (Dose)',cat:'fish',k:116,p:26,f:1,c:0,fb:0,pr:1.5,prRef:150,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
+  {id:'eggs',n:'Eier',cat:'dairy',k:155,p:13,f:11,c:1.1,fb:0,pr:0.35,prRef:60,po:120,mg:[],unit:'stueck',pieceWeight:60,packageSize:600,pl:[]},
+  {id:'beef',n:'Rindfleisch (mager)',cat:'meat',k:158,p:26,f:5.5,c:0,fb:0,pr:15,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'turkey',n:'Putenbrust',cat:'meat',k:135,p:30,f:1.5,c:0,fb:0,pr:10,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'shrimp',n:'Garnelen',cat:'fish',k:99,p:24,f:0.3,c:0.2,fb:0,pr:14,prRef:1000,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'tofu',n:'Tofu',cat:'legumes',k:76,p:8,f:4.8,c:1.9,fb:0.3,pr:4.5,prRef:1000,po:150,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:400,pl:['Soja']},
+  {id:'geflugelsalami',n:'Geflügelsalami',cat:'meat',k:219,p:22,f:14,c:1,fb:0.4,pr:2.49,prRef:130,po:130,mg:[],unit:'g',pieceWeight:null,packageSize:130,pl:[]},
+  {id:'geflugel_wiener',n:'Geflügel-Wiener',cat:'meat',k:204,p:14,f:15.9,c:1,fb:0.3,pr:2.79,prRef:200,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
+  {id:'proteinpudding',n:'Proteinpudding',cat:'dairy',k:76,p:10,f:1.5,c:5.5,fb:0,pr:0.89,prRef:200,po:200,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
+  {id:'schinkenwuerfel',n:'Schinkenwürfel leicht',cat:'meat',k:128,p:24,f:3,c:1,fb:0.5,pr:1.99,prRef:150,po:75,mg:[],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
+  {id:'puten_ministeaks',n:'Puten Ministeaks',cat:'meat',k:110,p:23,f:2,c:0,fb:0,pr:4.99,prRef:400,po:400,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'red_lentils',n:'Rote Linsen',cat:'legumes',k:353,p:25,f:1,c:60,fb:11,pr:3.5,prRef:1000,po:80,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:500,pl:['Rote Linsen']},
+  {id:'chickpeas',n:'Kichererbsen (Dose)',cat:'legumes',k:119,p:7,f:2.6,c:18,fb:5,pr:1.3,prRef:240,po:240,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:240,pl:['Kichererbsen']},
+  {id:'kidney',n:'Kidneybohnen (Dose)',cat:'legumes',k:127,p:8,f:0.5,c:22,fb:7,pr:1.2,prRef:240,po:240,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:240,pl:['Kidneybohnen']},
+  {id:'edamame',n:'Edamame (TK)',cat:'legumes',k:122,p:11,f:5,c:9,fb:5,pr:5,prRef:1000,po:100,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:500,pl:['Soja']},
+  {id:'linsenwaffeln',n:'Linsenwaffeln',cat:'legumes',k:369,p:21.8,f:1.3,c:65,fb:5,pr:1.29,prRef:100,po:7,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:100,pl:['Rote Linsen']},
+  {id:'flohsamenschalen',n:'Flohsamenschalen',cat:'nuts',k:191,p:1,f:0.2,c:2.2,fb:88,pr:5.25,prRef:200,po:10,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:200,pl:['Flohsamen']},
+  {id:'gruene_linsen',n:'Grüne Tellerlinsen',cat:'legumes',k:312,p:24.3,f:1.6,c:39,fb:22,pr:1.99,prRef:500,po:40,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:500,pl:['Grüne Linsen']},
+  {id:'edamame_roasted',n:'Edamame geröstet & gesalzen',cat:'legumes',k:428,p:43,f:18,c:16,fb:15,pr:2.99,prRef:200,po:20,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:200,pl:['Soja']},
+  {id:'oats',n:'Haferflocken',cat:'grains',k:379,p:13,f:7,c:67,fb:10,pr:2,prRef:1000,po:50,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500,pl:['Hafer']},
+  {id:'rice',n:'Vollkornreis',cat:'grains',k:362,p:7.5,f:2.7,c:76,fb:3.5,pr:3,prRef:1000,po:75,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:1000,pl:['Reis']},
+  {id:'pasta',n:'Vollkornnudeln',cat:'grains',k:348,p:13,f:2.5,c:65,fb:5,pr:2.5,prRef:1000,po:80,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500,pl:['Weizen']},
+  {id:'quinoa',n:'Quinoa',cat:'grains',k:368,p:14,f:6,c:64,fb:7,pr:6,prRef:1000,po:60,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500,pl:['Quinoa']},
+  {id:'potato',n:'Kartoffeln',cat:'veg',k:77,p:2,f:0.1,c:17,fb:2.2,pr:1.5,prRef:1000,po:200,mg:['starch'],unit:'g',pieceWeight:null,packageSize:2000,pl:['Kartoffel']},
+  {id:'bread',n:'Vollkornbrot',cat:'bread',k:209,p:5.8,f:1.8,c:37.8,fb:9.3,pr:0.89,prRef:500,po:56,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500,pl:['Roggen']},
+  {id:'couscous',n:'Couscous',cat:'grains',k:376,p:13,f:0.6,c:77,fb:2,pr:3.5,prRef:1000,po:60,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'saatenbrot',n:'Meister-Saaten-Brot',cat:'bread',k:244,p:8.5,f:5.5,c:37,fb:6,pr:1.99,prRef:750,po:85,mg:[],unit:'g',pieceWeight:null,packageSize:750,pl:['Sonnenblumenkerne','Leinsamen']},
+  {id:'dinkel',n:'Dinkel (Getreide)',cat:'grains',k:353,p:14,f:2.6,c:64,fb:8.4,pr:1.75,prRef:1000,po:33,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:1000,pl:['Dinkel']},
+  {id:'buchweizen',n:'Buchweizen',cat:'grains',k:340,p:12.6,f:2.9,c:62,fb:7.4,pr:1.99,prRef:1000,po:50,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:1000,pl:['Buchweizen']},
+  {id:'hafer',n:'Hafer (Getreide)',cat:'grains',k:349,p:11,f:7.1,c:56,fb:9.7,pr:1.25,prRef:500,po:33,mg:['wholegrains'],unit:'g',pieceWeight:null,packageSize:500,pl:['Hafer']},
+  {id:'bauernkruste',n:'Bauernkruste',cat:'bread',k:237,p:8,f:2.7,c:43,fb:4.4,pr:1.99,prRef:600,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:600,pl:[]},
+  {id:'quark',n:'Magerquark',cat:'dairy',k:67,p:12,f:0.3,c:4,fb:0,pr:1,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'greek_yog',n:'Griech. Joghurt',cat:'dairy',k:97,p:9,f:5,c:3.6,fb:0,pr:2.2,prRef:400,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'skyr',n:'Skyr 💜',cat:'dairy',k:65,p:11,f:0.2,c:4,fb:0,pr:1.79,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'cottage',n:'Hüttenkäse',cat:'dairy',k:91,p:13,f:4,c:1,fb:0,pr:1.5,prRef:200,po:100,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
+  {id:'gouda',n:'Gouda',cat:'dairy',k:356,p:25,f:27,c:2,fb:0,pr:9,prRef:1000,po:30,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'joghurt_lf',n:'Joghurt 3,8 % 💜',cat:'dairy',k:63,p:3.6,f:3.8,c:3.7,fb:0,pr:0.99,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'creme_fraiche_lf',n:'Crème fraîche 💜',cat:'dairy',k:294,p:2.7,f:30,c:2.7,fb:0,pr:1.89,prRef:150,po:30,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
+  {id:'mozzarella',n:'Mozzarella 💜',cat:'dairy',k:234,p:17,f:18,c:1,fb:0,pr:1.19,prRef:125,po:62.5,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:125,pl:[]},
+  {id:'milk',n:'Milch 1,5%',cat:'dairy',k:47,p:3.4,f:1.5,c:4.9,fb:0,pr:1.1,prRef:1000,po:200,mg:['dairy'],unit:'ml',pieceWeight:null,packageSize:1000,pl:[]},
+  {id:'mandelmilch',n:'Mandelmilch Bio',cat:'dairy',k:15,p:0.5,f:1.3,c:0.1,fb:0.3,pr:1.35,prRef:1000,po:200,mg:[],unit:'ml',pieceWeight:null,packageSize:1000,pl:[]},
+  {id:'grillkaese',n:'Grillkäse',cat:'dairy',k:323,p:23.5,f:25,c:1,fb:0,pr:2.49,prRef:200,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
+  {id:'dattel_curry',n:'Dattel-Curry Dip',cat:'fats',k:274,p:3.5,f:22.8,c:12.9,fb:1.3,pr:1.49,prRef:150,po:75,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
+  {id:'quarkcreme',n:'Quarkcreme',cat:'dairy',k:67,p:12.4,f:0.5,c:3.2,fb:0,pr:0.79,prRef:200,po:200,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
+  {id:'feta',n:'Feta',cat:'dairy',k:276,p:16.5,f:23,c:0.7,fb:0,pr:1.79,prRef:200,po:100,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
+  {id:'patros_leicht',n:'Patros Leicht',cat:'dairy',k:220,p:20,f:15,c:0.6,fb:0,pr:1.99,prRef:150,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
+  {id:'olive_oil',n:'Olivenöl',cat:'fats',k:884,p:0,f:100,c:0,fb:0,pr:7,prRef:920,po:10,mg:[],unit:'ml',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'avocado',n:'Avocado',cat:'veg',k:160,p:2,f:15,c:9,fb:7,pr:1.5,prRef:150,po:75,mg:[],unit:'stueck',pieceWeight:150,packageSize:150,pl:['Avocado']},
+  {id:'almonds',n:'Mandeln',cat:'nuts',k:579,p:21,f:49,c:22,fb:12,pr:12,prRef:1000,po:25,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:200,pl:['Mandeln']},
+  {id:'walnuts',n:'Walnüsse',cat:'nuts',k:654,p:15,f:65,c:14,fb:7,pr:14,prRef:1000,po:25,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:200,pl:['Walnüsse']},
+  {id:'flaxseed',n:'Leinsamen',cat:'nuts',k:534,p:18,f:42,c:29,fb:27,pr:4,prRef:1000,po:10,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:500,pl:['Leinsamen']},
+  {id:'chia',n:'Chiasamen',cat:'nuts',k:486,p:17,f:31,c:42,fb:34,pr:10,prRef:1000,po:15,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:250,pl:['Chiasamen']},
+  {id:'peanut_butter',n:'Erdnussbutter',cat:'nuts',k:588,p:25,f:50,c:20,fb:6,pr:5,prRef:350,po:15,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:350,pl:['Erdnüsse']},
+  {id:'mandeln_geroestet',n:'Mandeln geröstet & gesalzen',cat:'nuts',k:643,p:24.9,f:56,c:5.8,fb:8,pr:2.19,prRef:150,po:33,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:150,pl:['Mandeln']},
+  {id:'mandeln_honig',n:'Mandeln Honig & Salz',cat:'nuts',k:545,p:17.2,f:35.8,c:35.7,fb:5.5,pr:2.19,prRef:150,po:33,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:150,pl:['Mandeln']},
+  {id:'erdnussmus',n:'Erdnussmus gesalzen',cat:'nuts',k:619,p:27,f:50,c:13,fb:9.7,pr:4.99,prRef:500,po:20,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:500,pl:['Erdnüsse']},
+  {id:'hanfsamen',n:'Hanfsamen',cat:'nuts',k:611,p:33,f:51,c:2.4,fb:3.9,pr:2.95,prRef:200,po:15,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:200,pl:['Hanfsamen']},
+  {id:'kuerbiskerne',n:'Kürbiskerne',cat:'nuts',k:595,p:37,f:48,c:1.3,fb:6.3,pr:2.05,prRef:225,po:10,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:225,pl:['Kürbiskerne']},
+  {id:'sonnenblumenkerne',n:'Sonnenblumenkerne',cat:'nuts',k:609,p:27,f:49,c:12,fb:6.3,pr:1.35,prRef:500,po:10,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:500,pl:['Sonnenblumenkerne']},
+  {id:'butter',n:'Butter',cat:'fats',k:748,p:0.7,f:82.5,c:0.7,fb:0,pr:1.99,prRef:250,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:250,pl:[]},
+  {id:'honey',n:'Honig',cat:'sweets',k:304,p:0.3,f:0,c:82,fb:0,pr:8,prRef:1000,po:15,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'protein_powder',n:'Proteinpulver',cat:'other',k:390,p:80,f:5,c:5,fb:0,pr:25,prRef:1000,po:30,mg:[],unit:'g',pieceWeight:null,packageSize:1000,pl:[]},
+  {id:'dark_choc',n:'Zartbitterschokolade',cat:'sweets',k:546,p:5,f:31,c:60,fb:7,pr:2,prRef:100,po:20,mg:[],unit:'g',pieceWeight:null,packageSize:100,pl:[]},
+  {id:'hohes_c',n:'Hohes C Eisen',cat:'drinks',k:42,p:0,f:0,c:9.8,fb:0,pr:1.44,prRef:1000,po:150,mg:[],unit:'ml',pieceWeight:null,packageSize:1000,pl:[]},
+  {id:'datteln',n:'Datteln',cat:'fruit',k:284,p:2.3,f:0.5,c:64.5,fb:8.5,pr:1.49,prRef:250,po:5,mg:['fruit'],unit:'g',pieceWeight:null,packageSize:250,pl:['Datteln']},
+  {id:'hollandaise',n:'Hollandaise leicht',cat:'fats',k:94,p:0.5,f:7.6,c:5.6,fb:0.5,pr:1.29,prRef:250,po:125,mg:[],unit:'g',pieceWeight:null,packageSize:250,pl:[]},
+  {id:'nutella',n:'Nutella',cat:'sweets',k:547,p:6.6,f:31.8,c:56.9,fb:0,pr:2.99,prRef:500,po:25,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'kinder_bueno',n:'Kinder Bueno',cat:'sweets',k:574,p:8.6,f:37.3,c:49.5,fb:0,pr:3.29,prRef:172,po:21,mg:[],unit:'g',pieceWeight:null,packageSize:172,pl:[]},
+  {id:'schoki_70',n:'Schoki 70% Edelbitter',cat:'sweets',k:545,p:8.4,f:40,c:31.9,fb:11.7,pr:1.99,prRef:125,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:125,pl:[]},
+  {id:'more_protein',n:'More Protein Haselnuss-Nougat',cat:'other',k:373,p:75,f:4.3,c:5,fb:1.9,pr:34.99,prRef:600,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:600,pl:[]},
+  {id:'dessertsauce',n:'Dessertsauce (Kakao)',cat:'sweets',k:735,p:3.5,f:58.9,c:45.5,fb:3.9,pr:2.49,prRef:259,po:9,mg:[],unit:'g',pieceWeight:null,packageSize:259,pl:[]},
+  {id:'ahornsirup',n:'Ahornsirup',cat:'sweets',k:355,p:1.2,f:0,c:87.6,fb:0,pr:3.75,prRef:250,po:10,mg:[],unit:'ml',pieceWeight:null,packageSize:250,pl:[]},
+  {id:'pb_balls',n:'Peanut Butter Balls Bars',cat:'sweets',k:443,p:6.5,f:19,c:56,fb:11,pr:1.99,prRef:120,po:24,mg:[],unit:'g',pieceWeight:null,packageSize:120,pl:['Erdnüsse']},
+  {id:'granola_riegel',n:'Granola Riegel MadeGood',cat:'sweets',k:437,p:7.7,f:12,c:71,fb:6.2,pr:1.99,prRef:144,po:24,mg:['nuts'],unit:'g',pieceWeight:null,packageSize:144,pl:['Hafer']},
+  {id:'milka_darkmilk',n:'Milka darkmilk Nougat-Creme',cat:'sweets',k:575,p:6.9,f:39,c:47,fb:4,pr:1.99,prRef:85,po:17,mg:[],unit:'g',pieceWeight:null,packageSize:85,pl:[]},
+  {id:'bier_blanc',n:'Bier Blanc 1664',cat:'drinks',k:45,p:0.5,f:0.1,c:3.3,fb:0,pr:1,prRef:330,po:330,mg:[],unit:'ml',pieceWeight:null,packageSize:330,pl:[]},
+  {id:'erdinger_af',n:'Erdinger Alkoholfrei Grapefruit',cat:'drinks',k:25,p:0,f:0,c:5.7,fb:0,pr:1,prRef:330,po:330,mg:[],unit:'ml',pieceWeight:null,packageSize:330,pl:[]},
+  {id:'eiweiss_broetchen',n:'Eiweiß-Toastbrötchen (Harry)',cat:'bread',k:256,p:15,f:7.5,c:29,fb:6.1,pr:1.99,prRef:225,po:56,mg:[],unit:'stueck',pieceWeight:56,packageSize:225,pl:['Sonnenblumenkerne','Leinsamen','Erbsen']},
+  {id:'roggen_broetchen',n:'Roggen-Toastbrötchen (Rewe Bio)',cat:'bread',k:232,p:7.4,f:1.4,c:43,fb:8.9,pr:1.09,prRef:260,po:65,mg:[],unit:'stueck',pieceWeight:65,packageSize:260,pl:['Roggen','Weizen']},
+  {id:'pures_broetchen',n:'Unser pures Toastbrötchen (Mestemacher)',cat:'bread',k:276,p:11.2,f:12.8,c:24.8,fb:8.3,pr:2.99,prRef:350,po:88,mg:['wholegrains'],unit:'stueck',pieceWeight:88,packageSize:350,pl:['Hafer','Leinsamen','Sonnenblumenkerne','Kürbiskerne','Erbsen','Flohsamen']},
+  {id:'snackfrikadellen',n:'Snack-Frikadellen Geflügel',cat:'meat',k:231,p:15,f:16,c:6,fb:1.4,pr:2.19,prRef:165,po:50,mg:[],unit:'g',pieceWeight:null,packageSize:165,pl:[]},
+  {id:'cremefine_lf',n:'Cremefine 15 % 💜',cat:'dairy',k:147,p:0.8,f:15,c:2.5,fb:0,pr:1.49,prRef:250,po:50,mg:[],unit:'ml',pieceWeight:null,packageSize:250,pl:[]},
+  {id:'frischkaese_lf',n:'Frischkäse 💜',cat:'dairy',k:242,p:5.5,f:23,c:2.9,fb:0,pr:1.19,prRef:175,po:25,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:175,pl:[]},
 ];
 
 const CATEGORIES = [
-  {id:'all',label:'Alle'},{id:'fruit',label:'Obst'},{id:'veg',label:'Gemüse'},
-  {id:'protein',label:'Protein'},{id:'legumes',label:'Hülsenfr.'},
-  {id:'grains',label:'Getreide'},{id:'dairy',label:'Milch'},
-  {id:'fats',label:'Fette'},{id:'other',label:'Sonstiges'},
+  {id:'all',label:'Alle'},
+  {id:'fruit',label:'Obst'},
+  {id:'veg',label:'Gemüse & Kartoffeln'},
+  {id:'bread',label:'Brot & Brötchen'},
+  {id:'grains',label:'Getreide, Reis & Nudeln'},
+  {id:'legumes',label:'Hülsenfrüchte & Tofu'},
+  {id:'meat',label:'Fleisch & Wurst'},
+  {id:'fish',label:'Fisch'},
+  {id:'dairy',label:'Milch, Käse & Eier'},
+  {id:'nuts',label:'Nüsse & Samen'},
+  {id:'fats',label:'Fette & Soßen'},
+  {id:'sweets',label:'Süßes & Snacks'},
+  {id:'drinks',label:'Getränke'},
+  {id:'other',label:'Sonstiges'},
 ];
-
-const RECIPE_ROLES = [
-  {id:'protein',label:'Protein',icon:'🥩',cats:['protein','legumes']},
-  {id:'veg',label:'Gemüse',icon:'🥦',cats:['veg']},
-  {id:'beilage',label:'Beilage',icon:'🍚',cats:['grains']},
-  {id:'extras',label:'Extras',icon:'🫙',cats:['fats','dairy','other','fruit']}
-];
+// Einteilung bis v42 -> neu (für selbst angelegte oder geänderte Lebensmittel)
+function newCat(cat,mg){mg=mg||[];if(cat==='protein')return mg.includes('fish')?'fish':mg.includes('legumes')?'legumes':'meat';if(cat==='fats'&&mg.includes('nuts'))return 'nuts';return cat;}
 
 const RECIPE_CATEGORIES = [
   {id:'fruehstueck',label:'Frühstück',icon:'🥞'},
@@ -850,7 +866,7 @@ const RECIPE_TEMPLATES = [
 // plan-Eintrag Rezept: {recipeId, portions, week}
 //   - Rezepte bedienen sich an der Liste; nur was fehlt, kommt dazu.
 // ============================================================
-const APP_VERSION = 42; // immer zusammen mit CACHE_NAME in sw.js erhöhen
+const APP_VERSION = 43; // immer zusammen mit CACHE_NAME in sw.js erhöhen
 const STATE_VERSION = 2;
 const TEMPLATE_VERSION = 1; // erhöhen, wenn mitgelieferte Rezepte aktualisiert werden sollen
 const WEEKS = 3;
@@ -885,6 +901,7 @@ function fmtG(g,food){
   return (g<100&&g%1===0.5?String(g).replace('.',','):Math.round(g))+(ml?' ml':' g');
 }
 function formatPrice(price,prRef){
+  if(!price)return 'ohne Preis';
   if(prRef===1000)return eur(price)+'/kg';
   if(prRef<=80)return eur(price)+'/Stk';
   return eur(price)+'/'+prRef+' g';
@@ -946,7 +963,7 @@ function buildState() {
     if (f.custom) return;
     const base = FOODS_BASE.find(b=>b.id===f.id); if (!base) return;
     const mods = {};
-    ['n','cat','k','p','f','c','fb','pr','prRef','po','mg'].forEach(key => {
+    ['n','cat','k','p','f','c','fb','pr','prRef','po','mg','pl'].forEach(key => {
       if (JSON.stringify(f[key]) !== JSON.stringify(base[key])) mods[key] = f[key];
     });
     if (Object.keys(mods).length > 0) foodMods[f.id] = mods;
@@ -963,8 +980,8 @@ function applyState(d) {
   if (d.profile) profile = d.profile;
   plan = d.plan || [];
   foods = FOODS_BASE.map(f => ({...f, mg:[...(f.mg||[])]}));
-  (d.customFoods||[]).forEach(cf => { if (!foods.find(f=>f.id===cf.id)) foods.push(cf); });
-  Object.entries(d.foodMods||{}).forEach(([id,mods]) => { const f=getFood(id); if (f) Object.assign(f,mods); });
+  (d.customFoods||[]).forEach(cf => { if (!foods.find(f=>f.id===cf.id)) foods.push({...cf, cat:newCat(cf.cat,cf.mg)}); });
+  Object.entries(d.foodMods||{}).forEach(([id,mods]) => { const f=getFood(id); if (f) Object.assign(f,mods,mods.cat?{cat:newCat(mods.cat,mods.mg||f.mg)}:{}); });
   deletedFoods = new Set(d.deletedFoods||[]);
   archivedWeeks = d.archivedWeeks || [];
   waterLog = d.waterLog || {};
@@ -1198,17 +1215,32 @@ function diversityGoals() {
   const has=(f,t)=>(f.mg||[]).includes(t);
   return [
     {id:'plants',label:'Pflanzl. Vielfalt',unit:'Sorten',target:dt.plants,type:'count'},
-    {id:'veg_g',label:'Gemüse',unit:'g',target:dt.veg_g,match:f=>f.cat==='veg'||has(f,'veg')},
+    {id:'veg_g',label:'Gemüse',unit:'g',target:dt.veg_g,match:f=>(f.cat==='veg'&&!has(f,'starch'))||has(f,'veg')},
     {id:'fruit_g',label:'Obst',unit:'g',target:dt.fruit_g,match:f=>f.cat==='fruit'||has(f,'fruit')},
-    {id:'nuts_g',label:'Nüsse & Samen',unit:'g',target:dt.nuts_g,match:f=>has(f,'nuts')},
+    {id:'nuts_g',label:'Nüsse & Samen',unit:'g',target:dt.nuts_g,match:f=>f.cat==='nuts'||has(f,'nuts')},
     {id:'legumes_g',label:'Hülsenfrüchte',unit:'g',target:dt.legumes_g,match:f=>f.cat==='legumes'||has(f,'legumes')},
     {id:'fish_x',label:'Fisch',unit:'x',target:dt.fish_x,type:'servings',match:f=>has(f,'fish')},
   ];
 }
+// ===== PFLANZLICHE VIELFALT =====
+// pl = Pflanzen, die in einem Lebensmittel stecken. Jede Pflanze zählt einmal pro Woche.
+// Bei Getreide zählt nur Vollkorn (Körner, Flocken, Grütze); Weißmehl, Zucker, Öl und winzige Zutaten zählen nicht.
+function plantsOf(f){return f.pl||(['fruit','veg','legumes','nuts','grains'].includes(f.cat)?[f.n]:[]);}
+function weekPlants(w) {
+  var out={}, names={};
+  weekFoods(w).forEach(function(e){if(e.total>0)plantsOf(e.food).forEach(function(pl){var k=norm(pl);if(!k)return;if(!names[k]){names[k]=pl;out[pl]=[];}if(!out[names[k]].includes(e.food.n))out[names[k]].push(e.food.n);});});
+  return out;
+}
+function openPlants() {
+  var ps=weekPlants(activeWeek), l=Object.keys(ps).sort(function(a,b){return a.localeCompare(b,'de');}), goal=diversityGoals()[0].target;
+  openSheet('plants','<div class="sheet-pad"><div class="sheet-head"><h3>Pflanzen in '+kwLabel(activeWeek)+': '+l.length+' von '+goal+'</h3><button class="x-btn" onclick="closeSheet()">✕</button></div>'+
+    '<p class="muted">Jede Pflanze zählt einmal pro Woche, auch wenn sie in einem Brötchen steckt.</p>'+
+    (l.length?l.map(function(n){var from=ps[n].join(', ');return '<div class="plant-row"><strong>'+esc(n)+'</strong><small>'+(norm(from)===norm(n)?'':esc(from))+'</small></div>';}).join(''):'<p class="muted">Noch keine Pflanzen auf der Liste.</p>')+'</div>');
+}
 function diversityCoverage(w) {
-  const list=weekFoods(w), plantCats=['fruit','veg','grains','legumes','fats','other'], res={};
+  const list=weekFoods(w), res={};
   diversityGoals().forEach(g => {
-    if (g.type==='count') res[g.id]=list.filter(e=>plantCats.includes(e.food.cat)||(e.food.mg||[]).some(t=>['fruit','veg','nuts','legumes'].includes(t))).length;
+    if (g.type==='count') res[g.id]=Object.keys(weekPlants(w)).length;
     else res[g.id]=list.filter(e=>g.match(e.food)).reduce((s,e)=>s+(g.type==='servings'?e.servings:e.total),0);
   });
   return res;
@@ -1218,7 +1250,7 @@ function weekGoals(w) {
   const t=weeklyTotals(w), mr=macroRanges(), cov=diversityCoverage(w);
   const out=[['Kalorien','kcal','kcal'],['Protein','p','g'],['Fett','f','g'],['Kohlenhydrate','c','g'],['Ballaststoffe','fb','g']]
     .map(([label,k,unit])=>({label,unit,val:t[k],...mr[k]}));
-  diversityGoals().forEach(g=>out.push({label:g.label,unit:g.unit,val:cov[g.id]||0,min:Math.round(g.target*0.8),max:g.target,stayGreen:true}));
+  diversityGoals().forEach(g=>out.push({id:g.id,label:g.label,unit:g.unit,val:cov[g.id]||0,min:Math.round(g.target*0.8),max:g.target,stayGreen:true}));
   return out;
 }
 function goalScore(g) {
@@ -1265,7 +1297,8 @@ function goalBar(g) {
   var barMax=Math.max(g.max*1.3,1), fill=Math.min(100,g.val/barMax*100), b=g.buffer||0, status;
   if (g.hardColors) status=(g.val>=Math.round(g.min*(1-b))&&g.val<=Math.round(g.max*(1+b)))?'in-range':(g.val<g.min?'below':'above');
   else status=g.val<g.min?'below':g.val>g.max?(g.stayGreen?'in-range':g.overColor||'above'):'in-range';
-  return '<div class="goal-row"><div class="goal-header"><span class="goal-label">'+esc(g.label)+'</span><span class="goal-value"><b>'+Math.round(g.val).toLocaleString('de-DE')+'</b> '+(g.unit==='x'?'Mal':g.unit)+'<i>'+(g.min===g.max?'Ziel '+g.max:g.min.toLocaleString('de-DE')+'–'+g.max.toLocaleString('de-DE'))+'</i></span></div>'+
+  var tap=g.id==='plants';
+  return '<div class="goal-row'+(tap?' tap" onclick="openPlants()':'')+'"><div class="goal-header"><span class="goal-label">'+esc(g.label)+(tap?' ›':'')+'</span><span class="goal-value"><b>'+Math.round(g.val).toLocaleString('de-DE')+'</b> '+(g.unit==='x'?'Mal':g.unit)+'<i>'+(g.min===g.max?'Ziel '+g.max:g.min.toLocaleString('de-DE')+'–'+g.max.toLocaleString('de-DE'))+'</i></span></div>'+
     '<div class="goal-bar-track"><div class="goal-bar-range" style="left:'+(g.min/barMax*100).toFixed(1)+'%;width:'+((g.max-g.min)/barMax*100).toFixed(1)+'%"></div><div class="goal-bar-fill '+status+'" style="width:'+fill.toFixed(1)+'%"></div></div></div>';
 }
 function renderGoals() {
@@ -1350,7 +1383,7 @@ function renderCatalog() {
   var q=norm(document.getElementById('searchInput').value), loose=looseFoods(activeWeek);
   var list=foods.filter(function(f){return !deletedFoods.has(f.id)&&(activeCat==='all'||f.cat===activeCat)&&(!q||norm(f.n).includes(q));}).sort(function(a,b){return a.n.localeCompare(b.n,'de');});
   document.getElementById('foodList').innerHTML=list.length?list.map(function(f){var on=loose[f.id];
-    return '<div class="food-card" onclick="openFoodSheet(\''+f.id+'\')"><div class="food-main"><div class="food-info"><h4>'+esc(f.n)+'</h4><span class="food-meta">'+f.k+' kcal · '+f.p+' g Protein · '+formatPrice(f.pr,f.prRef)+'</span></div><span class="food-add-btn'+(on?' on':'')+'">'+(on?'✓':'+')+'</span></div></div>';}).join('')
+    return '<div class="food-card" onclick="openFoodSheet(\''+f.id+'\')"><div class="food-main"><div class="food-info"><h4>'+esc(f.n)+'</h4><span class="food-meta">'+f.k+' kcal · '+String(f.p).replace('.',',')+' g Protein · '+formatPrice(f.pr,f.prRef)+'</span></div><span class="food-add-btn'+(on?' on':'')+'">'+(on?'✓':'+')+'</span></div></div>';}).join('')
     :'<p class="muted">Nichts gefunden. <button class="mini-btn" onclick="openCustomModal()">Selbst anlegen</button></p>';
 }
 
@@ -1379,6 +1412,7 @@ function updateFoodSheet(){
   var f=getFood(document.getElementById('sheet').dataset.for), g=num(document.getElementById('fsG').value)*num(document.getElementById('fsN').value), m=g/100;
   var h='<strong>'+fmtG(g,f)+' pro Woche</strong> · '+Math.round(f.k*m)+' kcal · '+Math.round(f.p*m)+' g Protein · '+eur(foodCost(f,g));
   if (basisEntry(f.id)&&document.getElementById('fsW').classList.contains('active')) h+='<br>Gilt nur in dieser Woche, deine Basis bleibt gleich.';
+  var pl=plantsOf(f); if(pl.length)h+='<br>🌱 '+(pl.length===1?'1 Pflanze: ':pl.length+' Pflanzen: ')+esc(pl.join(', '));
   document.getElementById('fsSum').innerHTML=h;
 }
 function saveFoodSheet() {
@@ -1563,7 +1597,7 @@ function saveRecipe() {
 // ============================================================
 const MG_BOXES={cfMgFruit:'fruit',cfMgVeg:'veg',cfMgNuts:'nuts',cfMgLegumes:'legumes',cfMgFish:'fish',cfMgDairy:'dairy'};
 function fillFoodForm(f) {
-  var v={cfName:f.n||'',cfCat:f.cat||'fruit',cfKcal:f.k,cfP:f.p,cfF:f.f,cfC:f.c,cfFb:f.fb||0,cfPo:f.po||100,cfPr:f.pr,cfPrRef:f.prRef||1000};
+  var v={cfName:f.n||'',cfCat:f.cat||'fruit',cfKcal:f.k,cfP:f.p,cfF:f.f,cfC:f.c,cfFb:f.fb||0,cfPo:f.po||100,cfPr:f.pr,cfPrRef:f.prRef||1000,cfPl:f.pl?f.pl.join(', '):''};
   Object.keys(v).forEach(function(id){document.getElementById(id).value=v[id]==null?'':v[id];});
   Object.keys(MG_BOXES).forEach(function(id){document.getElementById(id).checked=(f.mg||[]).includes(MG_BOXES[id]);});
   document.getElementById('customModal').classList.add('open');
@@ -1578,6 +1612,8 @@ function saveCustomFood() {
   // Marker ohne eigenes Kästchen (z. B. Vollkorn, Beeren) behalten
   var mg=((old&&old.mg)||[]).filter(function(m){return !boxes.includes(m);}).concat(Object.keys(MG_BOXES).filter(function(id){return document.getElementById(id).checked;}).map(function(id){return MG_BOXES[id];}));
   var d={n:name,cat:document.getElementById('cfCat').value,k:g('cfKcal'),p:g('cfP'),f:g('cfF'),c:g('cfC'),fb:g('cfFb'),po:g('cfPo')||100,pr:g('cfPr'),prRef:g('cfPrRef')||1000,mg:mg};
+  var pl=document.getElementById('cfPl').value.split(/[,;]/).map(function(x){return x.trim();}).filter(Boolean);
+  if(pl.length||(old&&old.pl))d.pl=pl;
   if(old)Object.assign(old,d); else foods.push(Object.assign({id:'custom_'+Date.now(),custom:true,unit:'g',pieceWeight:null,packageSize:1000},d));
   closeCustomModal();showToast(name+' gespeichert');
   if(document.getElementById('recipeModal').classList.contains('open')){document.getElementById('foodNames').insertAdjacentHTML('beforeend','<option value="'+esc(name)+'">');updateRecipeTotals();}

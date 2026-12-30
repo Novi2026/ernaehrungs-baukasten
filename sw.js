@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eb-cache-v42';
+const CACHE_NAME = 'eb-cache-v43';
 const ASSETS = [
   './',
   './index.html',
