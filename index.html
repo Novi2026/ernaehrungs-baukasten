@@ -344,6 +344,35 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 .shop-item.checked{text-decoration:none;opacity:.6}
 .shop-item.checked .shop-name{text-decoration:line-through}
 .shop-item .shop-price{color:var(--text-light)}
+.pb{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.73rem;font-weight:700;border:1.5px solid transparent}
+.pb.t0{background:#ececec;color:#5f5f5f}.pb.t1{background:#fde4cf;color:#974400}.pb.t2{background:#eaddf8;color:#6531a3}.pb.t3{background:#d3eed9;color:#1d6632}
+[data-theme="dark"] .pb.t0{background:#3b3b3b;color:#c4c4c4}[data-theme="dark"] .pb.t1{background:#4d2f17;color:#ffb27a}[data-theme="dark"] .pb.t2{background:#3d2a55;color:#d3b5f7}[data-theme="dark"] .pb.t3{background:#1f4029;color:#93dba6}
+.rc-info .pb{margin-top:5px}.rd-badge{text-align:center;margin:4px 0 10px}
+.prot-filter{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
+.prot-filter .pb{padding:6px 10px;cursor:pointer;font-family:inherit;white-space:nowrap}.prot-filter .pb.on{border-color:currentColor}
+.mb-open{display:block;width:100%;text-align:left;padding:12px 14px;margin:4px 0 12px;border:1.5px solid var(--primary);border-radius:12px;background:var(--primary-light);color:var(--text);font-family:inherit;cursor:pointer}
+.mb-open strong{display:block;font-size:.92rem}.mb-open small{font-size:.76rem;color:var(--text-light)}
+.mb-top{position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0 10px;border-bottom:1px solid var(--border)}
+.mb-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mb-line small{font-size:.72rem;color:var(--text-light);text-align:right}
+.mb-num{font-size:.85rem;white-space:nowrap}.mb-num b{font-size:1.35rem}
+.mb-num.t1 b{color:#b85a0c}.mb-num.t2 b{color:#7d45c0}.mb-num.t3 b{color:#2f8547}
+[data-theme="dark"] .mb-num.t1 b{color:#ffb27a}[data-theme="dark"] .mb-num.t2 b{color:#d3b5f7}[data-theme="dark"] .mb-num.t3 b{color:#93dba6}
+.mb-bar{position:relative;height:12px;border-radius:6px;background:var(--border);overflow:hidden;margin-top:6px}
+.mb-bar i{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
+.mb-fill{height:100%;transition:width .3s}.mb-fill.t0{background:#a3a3a3}.mb-fill.t1{background:#e8842c}.mb-fill.t2{background:#8e5cc9}.mb-fill.t3{background:#3f9a57}
+.mb-scale{position:relative;height:16px;font-size:.68rem;color:var(--text-light)}.mb-scale span{position:absolute;transform:translateX(-50%)}
+.mb-tip{font-size:.8rem;margin-top:4px}.mb-tip.ok{font-weight:600}.mb-tip>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mb-tip button{padding:7px 10px;border-radius:8px;border:1.5px dashed var(--primary);background:transparent;color:var(--text);font:inherit;font-size:.76rem;font-weight:600;cursor:pointer}
+.mb-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}.mb-item>div:first-child{flex:1;min-width:0}
+.mb-item strong{display:block;font-size:.85rem;font-weight:600}.mb-item small{font-size:.73rem;color:var(--text-light)}
+.mb-item .stepper{flex-shrink:0}.mb-item .stepper button{width:38px}.mb-item .stepper input{width:56px;font-size:.9rem}
+.mb-groups{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.mb-search{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;background:var(--card);color:var(--text);margin-bottom:8px}
+.mb-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:300px;overflow-y:auto}
+.mb-pick button{text-align:left;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer;min-width:0}
+.mb-pick button.in{border-color:var(--primary);background:var(--primary-light)}
+.mb-pick strong{display:block;font-size:.8rem;font-weight:600;overflow-wrap:anywhere}.mb-pick small{font-size:.7rem;color:var(--text-light)}
+.mb-pick p{grid-column:1/-1}
 .sec-title{font-size:.85rem;font-weight:700;margin:16px 0 8px}
 .rc{display:flex;gap:12px;border:1px solid var(--border);border-radius:12px;background:var(--card);overflow:hidden;margin-bottom:8px;cursor:pointer}
 .rc-img{width:96px;min-height:96px;flex-shrink:0}
@@ -551,6 +580,8 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
   <div class="tab-content" id="tabRezepte">
     <div class="recipe-section">
       <div class="recipe-header-bar"><h2>Rezepte</h2><button class="mini-btn" onclick="openRecipeModal()">+ Eigenes Rezept</button></div>
+      <button class="mb-open" onclick="openBuilder()"><strong>🧩 Mahlzeit zusammenbauen</strong><small>Sieh sofort, wie viel Protein drin ist</small></button>
+      <div class="prot-filter" id="protFilter"></div>
       <div class="recipe-cat-filters" id="recipeCats"></div>
       <div id="recipeList"></div>
     </div>
@@ -680,7 +711,7 @@ const FOODS_BASE = [
   {id:'geflugel_wiener',n:'Geflügel-Wiener',cat:'meat',k:204,p:14,f:15.9,c:1,fb:0.3,pr:2.79,prRef:200,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
   {id:'proteinpudding',n:'Proteinpudding',cat:'dairy',k:76,p:10,f:1.5,c:5.5,fb:0,pr:0.89,prRef:200,po:200,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
   {id:'schinkenwuerfel',n:'Schinkenwürfel leicht',cat:'meat',k:128,p:24,f:3,c:1,fb:0.5,pr:1.99,prRef:150,po:75,mg:[],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
-  {id:'puten_ministeaks',n:'Puten Ministeaks',cat:'meat',k:110,p:23,f:2,c:0,fb:0,pr:4.99,prRef:400,po:400,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
+  {id:'puten_ministeaks',n:'Puten Ministeaks',cat:'meat',k:110,p:23,f:2,c:0,fb:0,pr:4.99,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
   {id:'red_lentils',n:'Rote Linsen',cat:'legumes',k:353,p:25,f:1,c:60,fb:11,pr:3.5,prRef:1000,po:80,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:500,pl:['Rote Linsen']},
   {id:'chickpeas',n:'Kichererbsen (Dose)',cat:'legumes',k:119,p:7,f:2.6,c:18,fb:5,pr:1.3,prRef:240,po:240,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:240,pl:['Kichererbsen']},
   {id:'kidney',n:'Kidneybohnen (Dose)',cat:'legumes',k:127,p:8,f:0.5,c:22,fb:7,pr:1.2,prRef:240,po:240,mg:['legumes'],unit:'g',pieceWeight:null,packageSize:240,pl:['Kidneybohnen']},
@@ -775,6 +806,7 @@ const CATEGORIES = [
 function newCat(cat,mg){mg=mg||[];if(cat==='protein')return mg.includes('fish')?'fish':mg.includes('legumes')?'legumes':'meat';if(cat==='fats'&&mg.includes('nuts'))return 'nuts';return cat;}
 
 const RECIPE_CATEGORIES = [
+  {id:'klein',label:'Kleine Mahlzeiten',icon:'🥪'},
   {id:'fruehstueck',label:'Frühstück',icon:'🥞'},
   {id:'pfanne',label:'Pfanne',icon:'🍳'},
   {id:'ofen',label:'Ofen',icon:'🔥'},
@@ -854,7 +886,12 @@ const RECIPE_TEMPLATES = [
     {foodId:'iceberg',amountG:40,rolle:'veg'},{foodId:'tomato',amountG:60,rolle:'veg'},
     {foodId:'bellpepper',amountG:40,rolle:'veg'},{foodId:'gouda',amountG:20,rolle:'extras'},
     {foodId:'greek_yog',amountG:40,rolle:'extras'},{foodId:'garlic',amountG:2,rolle:'extras'}
-  ],notizen:'Für 2 Wraps: Hähnchen in Streifen schneiden, mit Paprikapulver, Salz und Pfeffer würzen und goldbraun braten.\n\nKnoblauch-Joghurt-Sauce: Joghurt mit gepresstem Knoblauch, Salz und Pfeffer verrühren.\n\nTortillas kurz in der Pfanne erwärmen (werden dann rollbar). Sauce auf die Tortillas streichen, Salat, Tomaten, Paprika, Hähnchen und Käse darauf verteilen. Seiten einklappen und fest aufrollen. Wer mag: kurz im Kontaktgrill oder der Pfanne anrösten.'}
+  ],notizen:'Für 2 Wraps: Hähnchen in Streifen schneiden, mit Paprikapulver, Salz und Pfeffer würzen und goldbraun braten.\n\nKnoblauch-Joghurt-Sauce: Joghurt mit gepresstem Knoblauch, Salz und Pfeffer verrühren.\n\nTortillas kurz in der Pfanne erwärmen (werden dann rollbar). Sauce auf die Tortillas streichen, Salat, Tomaten, Paprika, Hähnchen und Käse darauf verteilen. Seiten einklappen und fest aufrollen. Wer mag: kurz im Kontaktgrill oder der Pfanne anrösten.'},
+  {name:'Eiweißbrötchen mit Tomate & Mozzarella',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'mozzarella',amountG:125},{foodId:'tomato',amountG:100}],notizen:'2 Brötchen toasten, mit Mozzarella und Tomate belegen. Mit Salz, Pfeffer und Basilikum würzen.'},
+  {name:'Eiweißbrötchen Mozzarella & Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'mozzarella',amountG:62.5},{foodId:'cottage',amountG:100},{foodId:'tomato',amountG:100}],notizen:'2 Brötchen toasten, Hüttenkäse daraufstreichen, mit einem halben Mozzarella und Tomate belegen.'},
+  {name:'Eiweißbrötchen mit Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'cottage',amountG:150},{foodId:'tomato',amountG:100}],notizen:'2 Brötchen toasten, Hüttenkäse und Tomatenscheiben darauf. Mit Salz, Pfeffer oder Kräutern würzen.'},
+  {name:'Eierbrötchen mit Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'eggs',amountG:120},{foodId:'cottage',amountG:100}],notizen:'2 Eier kochen oder braten. Brötchen toasten, Hüttenkäse daraufstreichen und mit Ei belegen.'},
+  {name:'Skyr mit Haferflocken & Heidelbeeren',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'skyr',amountG:250},{foodId:'oats',amountG:40},{foodId:'hanfsamen',amountG:15},{foodId:'blueberries',amountG:100}],notizen:'Alles in eine Schüssel geben und verrühren. Mit den Hanfsamen toppen.'}
 ];
 
 // ============================================================
@@ -866,7 +903,7 @@ const RECIPE_TEMPLATES = [
 // plan-Eintrag Rezept: {recipeId, portions, week}
 //   - Rezepte bedienen sich an der Liste; nur was fehlt, kommt dazu.
 // ============================================================
-const APP_VERSION = 44; // immer zusammen mit CACHE_NAME in sw.js erhöhen
+const APP_VERSION = 45; // immer zusammen mit CACHE_NAME in sw.js erhöhen
 const STATE_VERSION = 2;
 const TEMPLATE_VERSION = 1; // erhöhen, wenn mitgelieferte Rezepte aktualisiert werden sollen
 const WEEKS = 3;
@@ -1485,10 +1522,12 @@ function renderRecipes() {
   if (recipeCatFilter!=='all'&&!used[recipeCatFilter]) recipeCatFilter='all';
   document.getElementById('recipeCats').innerHTML='<button class="recipe-cat-btn'+(recipeCatFilter==='all'?' active':'')+'" onclick="setRecipeCat(\'all\')">Alle</button>'+
     RECIPE_CATEGORIES.filter(function(c){return used[c.id];}).map(function(c){return '<button class="recipe-cat-btn'+(recipeCatFilter===c.id?' active':'')+'" onclick="setRecipeCat(\''+c.id+'\')">'+c.icon+' '+c.label+'</button>';}).join('');
+  renderProtFilter();
   var free=freeAmounts(activeWeek), planned={}, g={plan:[],ready:[],more:[]};
   weekRecipes(activeWeek).forEach(function(p){planned[p.recipeId]=p;});
   recipes.forEach(function(r){
     if (recipeCatFilter!=='all'&&(r.cat||'sonstiges')!==recipeCatFilter) return;
+    if (!protMatch(recipeNutrition(r).p)) return;
     var c=recipeCheck(r,free), o={r:r,c:c,p:planned[r.id]};
     (o.p?g.plan:c.count&&!c.missing.length?g.ready:g.more).push(o);
   });
@@ -1497,9 +1536,9 @@ function renderRecipes() {
     if(o.p)s='<span class="st ok">Eingeplant: '+o.p.portions+(o.p.portions===1?' Portion':' Portionen')+'</span>';
     else if(!o.c.missing.length)s='<span class="st ok">Alles auf der Liste, reicht für '+Math.max(1,o.c.fits)+(o.c.fits>1?' Portionen':' Portion')+'</span>';
     else{var names=o.c.missing.map(function(id){return getFood(id).n;});s='<span class="st">'+(names.length===o.c.count?'Zutaten noch nicht auf der Liste':'Es fehlt: '+esc(names.slice(0,3).join(', '))+(names.length>3?' +'+(names.length-3):''))+'</span>';}
-    return '<div class="rc" onclick="openRecipeDetail(\''+r.id+'\')">'+recipeImg(r,'rc-img')+'<div class="rc-info"><strong>'+esc(r.name)+'</strong><small>'+Math.round(n.kcal)+' kcal · '+Math.round(n.p)+' g Protein je Portion</small>'+s+'</div></div>';}
+    return '<div class="rc" onclick="openRecipeDetail(\''+r.id+'\')">'+recipeImg(r,'rc-img')+'<div class="rc-info"><strong>'+esc(r.name)+'</strong><small>'+Math.round(n.kcal)+' kcal je Portion</small>'+protBadge(n.p)+s+'</div></div>';}
   function sec(t,l){return l.length?'<div class="sec-title">'+t+'</div>'+l.map(card).join(''):'';}
-  document.getElementById('recipeList').innerHTML=(sec('Eingeplant in '+kwLabel(activeWeek),g.plan)+sec('Kannst du aus deiner Liste kochen',g.ready)+sec(g.plan.length||g.ready.length?'Weitere Rezepte':'Alle Rezepte',g.more))||'<p class="muted">Noch keine Rezepte.</p>';
+  document.getElementById('recipeList').innerHTML=(sec('Eingeplant in '+kwLabel(activeWeek),g.plan)+sec('Kannst du aus deiner Liste kochen',g.ready)+sec(g.plan.length||g.ready.length?'Weitere Rezepte':'Alle Rezepte',g.more))||'<p class="muted">'+(recipes.length?'Hier passt gerade kein Rezept.':'Noch keine Rezepte.')+'</p>';
 }
 
 var detailPortions=1;
@@ -1510,13 +1549,13 @@ function openRecipeDetail(id) {
   openSheet(id,'<div class="sheet-pad"><div class="sheet-head"><h3>'+esc(r.name)+'</h3><button class="x-btn" onclick="closeSheet()">✕</button></div>'+
     (r.img?'<img class="rd-img" src="'+esc(r.img)+'" alt="" onerror="this.remove()">':'')+'<div id="rdBody"></div>'+
     (r.notizen?'<h4>Anleitung</h4><div class="rd-notes">'+esc(r.notizen)+'</div>':'')+
-    '<div class="sheet-links"><button onclick="closeSheet();openRecipeModal(\''+id+'\')">Rezept bearbeiten</button><button class="danger" onclick="deleteRecipe(\''+id+'\')">Rezept löschen</button></div></div>');
+    '<div class="sheet-links">'+(r.cat==='klein'&&(r.totalPortions||1)===1?'<button onclick="openBuilder(\''+id+'\')">Im Baukasten ändern</button>':'')+'<button onclick="closeSheet();openRecipeModal(\''+id+'\')">Rezept bearbeiten</button><button class="danger" onclick="deleteRecipe(\''+id+'\')">Rezept löschen</button></div></div>');
   updateRecipeDetail();
 }
 function updateRecipeDetail() {
   var s=document.getElementById('sheet'), body=document.getElementById('rdBody'); if(!s||!body)return;
   var r=getRecipe(s.dataset.for), p=weekRecipes(activeWeek).find(function(x){return x.recipeId===r.id;}), n=recipeNutrition(r), free=freeAmounts(activeWeek);
-  var h='<div class="rd-macros"><span><b>'+Math.round(n.kcal)+'</b> kcal</span><span><b>'+Math.round(n.p)+' g</b> Protein</span><span><b>'+Math.round(n.f)+' g</b> Fett</span><span><b>'+Math.round(n.c)+' g</b> KH</span></div>'+
+  var h='<div class="rd-badge">'+protBadge(n.p)+'</div><div class="rd-macros"><span><b>'+Math.round(n.kcal)+'</b> kcal</span><span><b>'+Math.round(n.p)+' g</b> Protein</span><span><b>'+Math.round(n.f)+' g</b> Fett</span><span><b>'+Math.round(n.c)+' g</b> KH</span></div>'+
     '<div class="input-row"><label>Portionen in '+kwLabel(activeWeek)+'</label><div class="stepper"><button onclick="stepPortions(-1)">−</button><input readonly value="'+detailPortions+'"><button onclick="stepPortions(1)">+</button></div></div>';
   if (r.recPortions>1) h+='<p class="muted">Das Rezept ist für '+r.recPortions+' Portionen gedacht. Trag nur ein, was du in dieser Woche isst.</p>';
   h+=p?'<button class="btn-add off" onclick="unplanRecipe(\''+r.id+'\')">Aus '+kwLabel(activeWeek)+' nehmen</button>'
@@ -1551,6 +1590,92 @@ function deleteRecipe(id) {
   var r=getRecipe(id), n=plan.filter(function(p){return p.recipeId===id;}).length;
   confirmBox('<strong>'+esc(r.name)+'</strong> löschen?<br><small>Das Rezept wird dauerhaft gelöscht'+(n?' und aus '+(n===1?'der eingeplanten Woche':n+' eingeplanten Wochen')+' genommen. Zutaten, die nur dafür da waren, verschwinden von der Einkaufsliste':'')+'.</small>',
     [['Komplettes Rezept löschen',function(){recipes=recipes.filter(function(x){return x.id!==id;});plan=plan.filter(function(p){return p.recipeId!==id;});closeSheet();showToast(r.name+' gelöscht');render();},'danger']]);
+}
+
+// ===== PROTEIN-AMPEL =====
+// je Portion: unter 30 g grau, ab 30 orange, ab 40 lila, ab 50 grün
+const PROT_TIERS=[30,40,50];
+var protFilter=null;
+function protTier(p){p=Math.round(p);return p>=50?3:p>=40?2:p>=30?1:0;}
+function protBadge(p){return '<span class="pb t'+protTier(p)+'">'+Math.round(p)+' g Protein</span>';}
+function protMatch(p){p=Math.round(p);return protFilter===null||(protFilter===0?p<30:p>=protFilter);}
+function setProtFilter(v){protFilter=protFilter===v?null:v;renderRecipes();}
+function renderProtFilter(){
+  document.getElementById('protFilter').innerHTML=[[0,'unter 30 g'],[30,'ab 30 g'],[40,'ab 40 g'],[50,'ab 50 g']].map(function(x,i){return '<button class="pb t'+i+(protFilter===x[0]?' on':'')+'" aria-pressed="'+(protFilter===x[0])+'" onclick="setProtFilter('+x[0]+')">'+x[1]+'</button>';}).join('');
+}
+
+// ===== MAHLZEITEN-BAUKASTEN =====
+const MB_GROUPS=[['base','Grundlage'],['prot','Protein'],['veg','Gemüse & Obst'],['extra','Soße & Extras']];
+var mb={items:[],group:'base',q:'',id:null,name:''};
+function mbGroup(f){
+  if(f.cat==='drinks')return '';
+  if(['bread','grains'].includes(f.cat)||f.id==='potato'||f.id==='sweetpotato')return 'base';
+  if(f.cat==='meat'||f.cat==='fish'||(['dairy','legumes','other'].includes(f.cat)&&f.p>=5&&f.p*4>=f.k*0.2))return 'prot';
+  if(f.cat==='veg'||f.cat==='fruit')return 'veg';
+  return 'extra';
+}
+function mbPiece(f){return f.unit==='stueck'&&f.pieceWeight?f.pieceWeight:0;}
+function mbStep(f){var po=f.po||100;return mbPiece(f)||(po%5?po:po>=100?25:po>=40?10:5);}
+function mbAmount(g,f){var w=mbPiece(f),n=w?g/w:0;return n>=0.5&&Math.abs(n*2-Math.round(n*2))<0.02?String(Math.round(n*2)/2).replace('.',',')+' Stück ('+fmtG(g,f)+')':fmtG(g,f);}
+function mbSum(){return recipeNutrition({totalPortions:1,ingredients:mb.items});}
+function openBuilder(id){
+  var r=id?getRecipe(id):null;
+  mb={items:r?r.ingredients.filter(function(i){return getFood(i.foodId);}).map(function(i){return {foodId:i.foodId,amountG:i.amountG};}):[],group:'base',q:'',id:r?r.id:null,name:r?r.name:''};
+  openSheet('builder','<div class="sheet-pad"><div class="sheet-head"><h3>Mahlzeit zusammenbauen</h3><button class="x-btn" onclick="closeSheet()">✕</button></div>'+
+    '<div class="mb-top" id="mbTop"></div><div id="mbItems"></div>'+
+    '<h4>Dazu nehmen</h4><div class="mb-groups" id="mbGroups"></div><input class="mb-search" id="mbSearch" placeholder="Lebensmittel suchen" oninput="mb.q=this.value;renderMbPick()"><div class="mb-pick" id="mbPick"></div>'+
+    '<div id="mbSave"></div></div>');
+  renderBuilder();renderMbPick();
+}
+function renderBuilder(){
+  var n=mbSum(), p=Math.round(n.p), t=protTier(p), next=PROT_TIERS.find(function(x){return p<x;}), h;
+  h='<div class="mb-line"><span class="mb-num t'+t+'"><b>'+p+' g</b> Protein</span><small>'+Math.round(n.kcal)+' kcal · '+Math.round(n.f)+' g Fett · '+Math.round(n.c)+' g KH</small></div>'+
+    '<div class="mb-bar"><div class="mb-fill t'+t+'" style="width:'+Math.min(100,p/60*100)+'%"></div>'+PROT_TIERS.map(function(x){return '<i style="left:'+x/60*100+'%"></i>';}).join('')+'</div>'+
+    '<div class="mb-scale">'+PROT_TIERS.map(function(x){return '<span style="left:'+x/60*100+'%">'+x+'</span>';}).join('')+'</div>';
+  if(!mb.items.length)h+='<p class="muted">Tippe unten an, was du essen willst.'+(profile&&profile.protein?' Dein Tagesziel sind etwa '+Math.round(profile.protein/7)+' g Protein, bei 3 Mahlzeiten also rund '+Math.round(profile.protein/21)+' g pro Mahlzeit.':'')+'</p>';
+  else if(next){var tips=mbTips(next-n.p);h+='<div class="mb-tip">Noch '+(next-p)+' g bis '+next+' g'+(tips.length?', zum Beispiel:<div>'+tips.map(function(x){return '<button onclick="mbAdd(\''+x.f.id+'\','+x.g+')">+ '+(x.f.id==='eggs'?x.g/60+(x.g===60?' Ei':' Eier'):mbAmount(x.g,x.f)+' '+esc(mbShort(x.f.n)))+'</button>';}).join('')+'</div>':'')+'</div>';}
+  else h+='<div class="mb-tip ok">Über 50 g, mehr brauchst du hier nicht.</div>';
+  document.getElementById('mbTop').innerHTML=h;
+  document.getElementById('mbItems').innerHTML=mb.items.map(function(it,i){var f=getFood(it.foodId);
+    return '<div class="mb-item"><div><strong>'+esc(f.n)+'</strong><small>'+(mbAmount(it.amountG,f).includes('Stück')?mbAmount(it.amountG,f)+' · ':'')+Math.round(f.p*it.amountG/100)+' g Protein</small></div><div class="stepper"><button aria-label="weniger" onclick="mbChange('+i+',-1)">−</button><input type="number" inputmode="decimal" aria-label="Menge" value="'+Math.round(it.amountG*10)/10+'" onchange="mbSet('+i+',this.value)"><button aria-label="mehr" onclick="mbChange('+i+',1)">+</button></div></div>';}).join('');
+  var nm=document.getElementById('mbName'); if(nm&&nm.dataset.own)mb.name=nm.value;
+  var own=!!(nm&&nm.dataset.own)||!!mb.id;
+  document.getElementById('mbSave').innerHTML=mb.items.length?'<h4>Speichern</h4><input class="mb-search" id="mbName"'+(own?' data-own="1"':'')+' value="'+esc(own?mb.name:mbAutoName())+'" oninput="this.dataset.own=1" aria-label="Name der Mahlzeit"><button class="btn-add" onclick="saveBuilder()">'+(mb.id?'Änderung speichern':'Als kleine Mahlzeit speichern')+'</button>':'';
+}
+function mbShort(n){return n.replace(/💜/gu,'').replace(/\s*\(.*?\)/g,'').trim();}
+function mbAutoName(){
+  var order=['base','prot','veg','extra'], l=mb.items.map(function(i){return getFood(i.foodId);}).sort(function(a,b){return order.indexOf(mbGroup(a))-order.indexOf(mbGroup(b));}).slice(0,3).map(function(f){return mbShort(f.n);});
+  return l.length<2?l.join(''):l[0]+' mit '+l.slice(1).join(' & ');
+}
+// Vorschläge, um die nächste Stufe zu erreichen (süß oder herzhaft, je nachdem was schon drin ist)
+function mbTips(need){
+  var ids=mb.items.map(function(i){return i.foodId;}), sweet=ids.some(function(id){var f=getFood(id);return ['fruit','sweets'].includes(f.cat)||['skyr','quark','joghurt_lf','oats','hafer'].includes(id);});
+  return (sweet?['skyr','quark','protein_powder','hanfsamen']:['cottage','eggs','chicken','tuna_can','mozzarella']).map(getFood).filter(function(f){return f&&!deletedFoods.has(f.id)&&f.p>0;}).map(function(f){
+    var w=mbPiece(f)||5; return {f:f,g:Math.ceil(need/f.p*100/w-0.001)*w};
+  }).filter(function(x){return x.g>=(['chicken','tuna_can'].includes(x.f.id)?30:5)&&x.g<=(x.f.id==='protein_powder'||x.f.id==='hanfsamen'?40:250);}).slice(0,3);
+}
+function mbAdd(id,g){
+  var f=getFood(id), it=mb.items.find(function(x){return x.foodId===id;}), a=g||f.po||100;
+  if(it)it.amountG+=g||mbStep(f); else mb.items.push({foodId:id,amountG:a});
+  renderBuilder();renderMbPick();
+}
+function mbChange(i,d){var it=mb.items[i];it.amountG=Math.round((it.amountG+d*mbStep(getFood(it.foodId)))*10)/10;if(it.amountG<=0)mb.items.splice(i,1);renderBuilder();renderMbPick();}
+function mbSet(i,v){v=num(v);if(v>0)mb.items[i].amountG=v;else mb.items.splice(i,1);renderBuilder();renderMbPick();}
+function setMbGroup(g){mb.group=g;mb.q='';document.getElementById('mbSearch').value='';renderMbPick();}
+function renderMbPick(){
+  var q=norm(mb.q), inMeal={};mb.items.forEach(function(i){inMeal[i.foodId]=1;});
+  document.getElementById('mbGroups').innerHTML=MB_GROUPS.map(function(g){return '<button class="cat-tab'+(!q&&mb.group===g[0]?' active':'')+'" onclick="setMbGroup(\''+g[0]+'\')">'+g[1]+'</button>';}).join('');
+  var l=foods.filter(function(f){return !deletedFoods.has(f.id)&&mbGroup(f)&&(q?norm(f.n).includes(q):mbGroup(f)===mb.group);});
+  function per(f){return f.p*(f.po||100)/100;}
+  l.sort(function(a,b){return !q&&mb.group==='prot'?per(b)-per(a):a.n.localeCompare(b.n,'de');});
+  document.getElementById('mbPick').innerHTML=l.map(function(f){return '<button class="'+(inMeal[f.id]?'in':'')+'" onclick="mbAdd(\''+f.id+'\')"><strong>'+(inMeal[f.id]?'✓ ':'')+esc(f.n)+'</strong><small>'+mbAmount(f.po||100,f)+' · '+Math.round(per(f))+' g Protein</small></button>';}).join('')||'<p class="muted">Nichts gefunden.</p>';
+}
+function saveBuilder(){
+  var name=document.getElementById('mbName').value.trim(); if(!name){showToast('Bitte einen Namen eingeben');return;}
+  var r=mb.id?getRecipe(mb.id):null, ings=mb.items.map(function(i){return {foodId:i.foodId,amountG:i.amountG};});
+  if(r)Object.assign(r,{name:name,ingredients:ings,edited:true});
+  else{r={id:'recipe_'+Date.now(),name:name,cat:'klein',totalPortions:1,recPortions:1,ingredients:ings,notizen:'',img:'',edited:true};recipes.push(r);}
+  showToast('Mahlzeit gespeichert');render();openRecipeDetail(r.id);
 }
 
 // ===== REZEPT ANLEGEN / BEARBEITEN =====
