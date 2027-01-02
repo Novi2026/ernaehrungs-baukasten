@@ -740,7 +740,7 @@ const FOODS_BASE = [
   {id:'joghurt_lf',n:'Joghurt 3,8 % 💜',cat:'dairy',k:63,p:3.6,f:3.8,c:3.7,fb:0,pr:0.99,prRef:500,po:150,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
   {id:'creme_fraiche_lf',n:'Crème fraîche 💜',cat:'dairy',k:294,p:2.7,f:30,c:2.7,fb:0,pr:1.89,prRef:150,po:30,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
   {id:'mozzarella',n:'Mozzarella 💜',cat:'dairy',k:234,p:17,f:18,c:1,fb:0,pr:1.19,prRef:125,po:62.5,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:125,pl:[]},
-  {id:'milk',n:'Milch 1,5%',cat:'dairy',k:47,p:3.4,f:1.5,c:4.9,fb:0,pr:1.1,prRef:1000,po:200,mg:['dairy'],unit:'ml',pieceWeight:null,packageSize:1000,pl:[]},
+  {id:'milk',n:'Milch 1,5 % 💜',cat:'dairy',k:47,p:3.4,f:1.5,c:4.9,fb:0,pr:1.1,prRef:1000,po:200,mg:['dairy'],unit:'ml',pieceWeight:null,packageSize:1000,pl:[]},
   {id:'mandelmilch',n:'Mandelmilch Bio',cat:'dairy',k:15,p:0.5,f:1.3,c:0.1,fb:0.3,pr:1.35,prRef:1000,po:200,mg:[],unit:'ml',pieceWeight:null,packageSize:1000,pl:[]},
   {id:'grillkaese',n:'Grillkäse',cat:'dairy',k:323,p:23.5,f:25,c:1,fb:0,pr:2.49,prRef:200,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
   {id:'dattel_curry',n:'Dattel-Curry Dip',cat:'fats',k:274,p:3.5,f:22.8,c:12.9,fb:1.3,pr:1.49,prRef:150,po:75,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
@@ -783,6 +783,10 @@ const FOODS_BASE = [
   {id:'pures_broetchen',n:'Unser pures Toastbrötchen (Mestemacher)',cat:'bread',k:276,p:11.2,f:12.8,c:24.8,fb:8.3,pr:2.99,prRef:350,po:88,mg:['wholegrains'],unit:'stueck',pieceWeight:88,packageSize:350,pl:['Hafer','Leinsamen','Sonnenblumenkerne','Kürbiskerne','Erbsen','Flohsamen']},
   {id:'snackfrikadellen',n:'Snack-Frikadellen Geflügel',cat:'meat',k:231,p:15,f:16,c:6,fb:1.4,pr:2.19,prRef:165,po:50,mg:[],unit:'g',pieceWeight:null,packageSize:165,pl:[]},
   {id:'cremefine_lf',n:'Cremefine 15 % 💜',cat:'dairy',k:147,p:0.8,f:15,c:2.5,fb:0,pr:1.49,prRef:250,po:50,mg:[],unit:'ml',pieceWeight:null,packageSize:250,pl:[]},
+  {id:'more_milkshake',n:'More Milkshake Protein (alle Sorten)',cat:'other',k:377,p:76,f:4,c:6.5,fb:0.5,pr:35.99,prRef:500,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'more_sahne',n:'More Protein Sahne (Pulver)',cat:'other',k:397,p:77,f:6.9,c:6,fb:0,pr:21.49,prRef:300,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:300,pl:[]},
+  {id:'more_schlagcreme',n:'More Protein Schlagcreme (Pulver)',cat:'other',k:360,p:70,f:4.3,c:8.2,fb:4,pr:36.99,prRef:600,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:600,pl:[]},
+  {id:'bulk_whey_eiskaffee',n:'Bulk Pure Whey Eiskaffee Latte',cat:'other',k:376,p:73.3,f:4,c:11,fb:2.7,pr:45.98,prRef:1000,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:1000,pl:[]},
   {id:'apfelchips',n:'Apfelchips Bio (Lidl)',cat:'sweets',k:348,p:1.4,f:0.7,c:77,fb:14,pr:1.65,prRef:70,po:35,mg:[],unit:'g',pieceWeight:null,packageSize:70,pl:['Apfel']},
   {id:'frischkaese_lf',n:'Frischkäse 💜',cat:'dairy',k:242,p:5.5,f:23,c:2.9,fb:0,pr:1.19,prRef:175,po:25,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:175,pl:[]},
 ];
@@ -892,7 +896,8 @@ const RECIPE_TEMPLATES = [
   {name:'Eiweißbrötchen Mozzarella & Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'mozzarella',amountG:62.5},{foodId:'cottage',amountG:100},{foodId:'tomato',amountG:100}],notizen:'2 Brötchen toasten, Hüttenkäse daraufstreichen, mit einem halben Mozzarella und Tomate belegen.'},
   {name:'Eiweißbrötchen mit Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'cottage',amountG:150},{foodId:'tomato',amountG:100}],notizen:'2 Brötchen toasten, Hüttenkäse und Tomatenscheiben darauf. Mit Salz, Pfeffer oder Kräutern würzen.'},
   {name:'Eierbrötchen mit Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'eggs',amountG:120},{foodId:'cottage',amountG:100}],notizen:'2 Eier kochen oder braten. Brötchen toasten, Hüttenkäse daraufstreichen und mit Ei belegen.'},
-  {name:'Skyr mit Haferflocken & Heidelbeeren',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'skyr',amountG:250},{foodId:'oats',amountG:40},{foodId:'hanfsamen',amountG:15},{foodId:'blueberries',amountG:100}],notizen:'Alles in eine Schüssel geben und verrühren. Mit den Hanfsamen toppen.'}
+  {name:'Skyr mit Haferflocken & Heidelbeeren',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'skyr',amountG:250},{foodId:'oats',amountG:40},{foodId:'hanfsamen',amountG:15},{foodId:'blueberries',amountG:100}],notizen:'Alles in eine Schüssel geben und verrühren. Mit den Hanfsamen toppen.'},
+  {name:'Proteinshake',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'mandelmilch',amountG:200},{foodId:'milk',amountG:100},{foodId:'more_milkshake',amountG:25}],notizen:'Mandelmilch und Milch in den Shaker geben, Pulver dazu und kräftig schütteln.'}
 ];
 
 // ============================================================
@@ -904,7 +909,7 @@ const RECIPE_TEMPLATES = [
 // plan-Eintrag Rezept: {recipeId, portions, week}
 //   - Rezepte bedienen sich an der Liste; nur was fehlt, kommt dazu.
 // ============================================================
-const APP_VERSION = 46; // immer zusammen mit CACHE_NAME in sw.js erhöhen
+const APP_VERSION = 47; // immer zusammen mit CACHE_NAME in sw.js erhöhen
 const STATE_VERSION = 2;
 const TEMPLATE_VERSION = 1; // erhöhen, wenn mitgelieferte Rezepte aktualisiert werden sollen
 const WEEKS = 3;
@@ -1651,9 +1656,9 @@ function mbAutoName(){
 // Vorschläge, um die nächste Stufe zu erreichen (süß oder herzhaft, je nachdem was schon drin ist)
 function mbTips(need){
   var ids=mb.items.map(function(i){return i.foodId;}), sweet=ids.some(function(id){var f=getFood(id);return ['fruit','sweets'].includes(f.cat)||['skyr','quark','joghurt_lf','oats','hafer'].includes(id);});
-  return (sweet?['skyr','quark','protein_powder','hanfsamen']:['cottage','eggs','chicken','tuna_can','mozzarella']).map(getFood).filter(function(f){return f&&!deletedFoods.has(f.id)&&f.p>0;}).map(function(f){
+  return (sweet?['skyr','quark','more_milkshake','hanfsamen']:['cottage','eggs','chicken','tuna_can','mozzarella']).map(getFood).filter(function(f){return f&&!deletedFoods.has(f.id)&&f.p>0;}).map(function(f){
     var w=mbPiece(f)||5; return {f:f,g:Math.ceil(need/f.p*100/w-0.001)*w};
-  }).filter(function(x){return x.g>=(['chicken','tuna_can'].includes(x.f.id)?30:5)&&x.g<=(x.f.id==='protein_powder'||x.f.id==='hanfsamen'?40:250);}).slice(0,3);
+  }).filter(function(x){return x.g>=(['chicken','tuna_can'].includes(x.f.id)?30:5)&&x.g<=(x.f.id==='more_milkshake'||x.f.id==='hanfsamen'?40:250);}).slice(0,3);
 }
 function mbAdd(id,g){
   var f=getFood(id), it=mb.items.find(function(x){return x.foodId===id;}), a=g||f.po||100;
