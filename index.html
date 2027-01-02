@@ -699,7 +699,7 @@ const FOODS_BASE = [
   {id:'iceberg',n:'Eisbergsalat',cat:'veg',k:15,p:1,f:0.2,c:1.6,fb:1.1,pr:0.89,prRef:500,po:100,mg:['veg'],unit:'g',pieceWeight:null,packageSize:500,pl:['Eisbergsalat']},
   {id:'kohlrabi',n:'Kohlrabi',cat:'veg',k:28,p:1.9,f:0.2,c:3.7,fb:1.5,pr:0.55,prRef:350,po:350,mg:['veg'],unit:'stueck',pieceWeight:350,packageSize:350,pl:['Kohlrabi']},
   {id:'spring_onion',n:'Frühlingszwiebeln',cat:'veg',k:47,p:0.9,f:0.3,c:8.5,fb:2.8,pr:0.79,prRef:120,po:60,mg:['veg'],unit:'g',pieceWeight:null,packageSize:120,pl:['Frühlingszwiebel']},
-  {id:'chicken',n:'Hähnchenbrust',cat:'meat',k:165,p:31,f:3.6,c:0,fb:0,pr:9,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'chicken',n:'Hähnchenbrust (roh)',cat:'meat',k:105,p:23,f:1.4,c:0,fb:0,pr:9,prRef:1000,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
   {id:'salmon',n:'Lachs',cat:'fish',k:208,p:20,f:13,c:0,fb:0,pr:18,prRef:1000,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:400,pl:[]},
   {id:'tuna_can',n:'Thunfisch (Dose)',cat:'fish',k:116,p:26,f:1,c:0,fb:0,pr:1.5,prRef:150,po:150,mg:['fish'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
   {id:'eggs',n:'Eier',cat:'dairy',k:155,p:13,f:11,c:1.1,fb:0,pr:0.35,prRef:60,po:120,mg:[],unit:'stueck',pieceWeight:60,packageSize:600,pl:[]},
@@ -787,6 +787,17 @@ const FOODS_BASE = [
   {id:'more_sahne',n:'More Protein Sahne (Pulver)',cat:'other',k:397,p:77,f:6.9,c:6,fb:0,pr:21.49,prRef:300,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:300,pl:[]},
   {id:'more_schlagcreme',n:'More Protein Schlagcreme (Pulver)',cat:'other',k:360,p:70,f:4.3,c:8.2,fb:4,pr:36.99,prRef:600,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:600,pl:[]},
   {id:'bulk_whey_eiskaffee',n:'Bulk Pure Whey Eiskaffee Latte',cat:'other',k:376,p:73.3,f:4,c:11,fb:2.7,pr:45.98,prRef:1000,po:10,mg:[],unit:'g',pieceWeight:null,packageSize:1000,pl:[]},
+  {id:'teriyaki_fertig',n:'Teriyaki Chicken mit Reis (Aldi)',cat:'grains',k:95,p:7.2,f:1.6,c:12.1,fb:1.5,pr:2.99,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:['Brokkoli','Paprika','Soja']},
+  {id:'butterchicken_fertig',n:'Butter Chicken mit Reis (Aldi)',cat:'grains',k:127,p:5.2,f:4.1,c:16.6,fb:0.8,pr:2.99,prRef:400,po:200,mg:[],unit:'g',pieceWeight:null,packageSize:400,pl:['Tomate']},
+  {id:'buttergemuese',n:'Buttergemüse (TK, Aldi)',cat:'veg',k:89,p:2.7,f:5.1,c:6.5,fb:3.2,pr:1.99,prRef:750,po:150,mg:[],unit:'g',pieceWeight:null,packageSize:750,pl:['Karotte','Erbsen','Blumenkohl','Mais']},
+  {id:'mozzarella_light',n:'Mozzarella Light (Aldi)',cat:'dairy',k:165,p:20.5,f:8.5,c:1.5,fb:0,pr:0.89,prRef:125,po:62.5,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:125,pl:[]},
+  {id:'cottage_light',n:'Körniger Frischkäse Light (Aldi)',cat:'dairy',k:72,p:12.7,f:0.4,c:4,fb:0,pr:1.29,prRef:200,po:100,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:200,pl:[]},
+  {id:'pecorino',n:'Pecorino Romano (Aldi)',cat:'dairy',k:406,p:25,f:34,c:0,fb:0,pr:2.99,prRef:150,po:20,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:150,pl:[]},
+  {id:'leek',n:'Porree (Lauch)',cat:'veg',k:29,p:2.1,f:0.3,c:3.3,fb:2.3,pr:1.99,prRef:1000,po:150,mg:['greens'],unit:'g',pieceWeight:null,packageSize:500,pl:['Porree']},
+  {id:'celeriac',n:'Knollensellerie',cat:'veg',k:27,p:1.6,f:0.3,c:2.3,fb:4.2,pr:1.59,prRef:1000,po:100,mg:[],unit:'g',pieceWeight:null,packageSize:800,pl:['Sellerie']},
+  {id:'parsley',n:'Petersilie (frisch)',cat:'veg',k:50,p:4.4,f:0.4,c:7.4,fb:4.3,pr:0.79,prRef:50,po:5,mg:[],unit:'g',pieceWeight:null,packageSize:50,pl:[]},
+  {id:'muschelnudeln',n:'Muschelnudeln mit Ei (Aldi)',cat:'grains',k:367,p:14,f:3.2,c:69,fb:3.2,pr:1.09,prRef:500,po:50,mg:[],unit:'g',pieceWeight:null,packageSize:500,pl:[]},
+  {id:'chicken_cooked',n:'Hähnchenbrust (gekocht)',cat:'meat',k:158,p:34.5,f:2.1,c:0,fb:0,pr:13.5,prRef:1000,po:125,mg:[],unit:'g',pieceWeight:null,packageSize:125,pl:[]},
   {id:'apfelchips',n:'Apfelchips Bio (Lidl)',cat:'sweets',k:348,p:1.4,f:0.7,c:77,fb:14,pr:1.65,prRef:70,po:35,mg:[],unit:'g',pieceWeight:null,packageSize:70,pl:['Apfel']},
   {id:'frischkaese_lf',n:'Frischkäse 💜',cat:'dairy',k:242,p:5.5,f:23,c:2.9,fb:0,pr:1.19,prRef:175,po:25,mg:['dairy'],unit:'g',pieceWeight:null,packageSize:175,pl:[]},
 ];
@@ -897,7 +908,10 @@ const RECIPE_TEMPLATES = [
   {name:'Eiweißbrötchen mit Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'cottage',amountG:150},{foodId:'tomato',amountG:100}],notizen:'2 Brötchen toasten, Hüttenkäse und Tomatenscheiben darauf. Mit Salz, Pfeffer oder Kräutern würzen.'},
   {name:'Eierbrötchen mit Hüttenkäse',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'eiweiss_broetchen',amountG:112},{foodId:'eggs',amountG:120},{foodId:'cottage',amountG:100}],notizen:'2 Eier kochen oder braten. Brötchen toasten, Hüttenkäse daraufstreichen und mit Ei belegen.'},
   {name:'Skyr mit Haferflocken & Heidelbeeren',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'skyr',amountG:250},{foodId:'oats',amountG:40},{foodId:'hanfsamen',amountG:15},{foodId:'blueberries',amountG:100}],notizen:'Alles in eine Schüssel geben und verrühren. Mit den Hanfsamen toppen.'},
-  {name:'Proteinshake',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'mandelmilch',amountG:200},{foodId:'milk',amountG:100},{foodId:'more_milkshake',amountG:25}],notizen:'Mandelmilch und Milch in den Shaker geben, Pulver dazu und kräftig schütteln.'}
+  {name:'Proteinshake',cat:'klein',img:'',totalPortions:1,ingredients:[{foodId:'mandelmilch',amountG:200},{foodId:'milk',amountG:100},{foodId:'more_milkshake',amountG:25}],notizen:'Mandelmilch und Milch in den Shaker geben, Pulver dazu und kräftig schütteln.'},
+  {name:'Hühnersuppe',cat:'suppe',img:'',totalPortions:1,recPortions:6,ingredients:[{foodId:'chicken',amountG:169},{foodId:'carrot',amountG:157},{foodId:'leek',amountG:83},{foodId:'celeriac',amountG:32},{foodId:'parsley',amountG:3},{foodId:'veg_broth',amountG:333}],notizen:'Mengen für 6 Portionen: ca. 1kg Hähnchenbrustfilet (roh, ergibt ca. 675g gekocht), 940g Karotten, 500g Porree, 190g Knollensellerie, 20g Petersilie, 3L Wasser, 30g Gemüsebrühe (4 gehäufte TL), 3 TL Steinsalz.\n\n2L Wasser mit 2 TL Salz und der Brühe aufsetzen, Hähnchen hineingeben und leise köcheln lassen, bis es gar ist und sich leicht zerrupfen lässt. Gemüse in der Zwischenzeit putzen und klein schneiden. Hähnchen herausnehmen und auseinanderzupfen. Gemüse in der Brühe weich köcheln, dann das Hähnchen wieder dazugeben. Mit 1L Wasser auffüllen und mit 1 TL Salz abschmecken. Petersilie hacken und zum Schluss unterrühren.\n\nWer mag: Muschelnudeln extra kochen und nach Bedarf in den Teller geben.'},
+  {name:'Teriyaki Chicken mit extra Gemüse',cat:'pfanne',img:'',totalPortions:1,recPortions:2,ingredients:[{foodId:'teriyaki_fertig',amountG:200},{foodId:'chicken',amountG:100},{foodId:'broccoli',amountG:150}],notizen:'Hähnchen in Stücke schneiden und anbraten, bis es durch ist. Brokkoli dazugeben und bissfest garen. Teriyaki Chicken dazu und alles zusammen heiß werden lassen. 1 Packung reicht für 2 Portionen.'},
+  {name:'Butter Chicken mit extra Gemüse',cat:'pfanne',img:'',totalPortions:1,recPortions:2,ingredients:[{foodId:'butterchicken_fertig',amountG:200},{foodId:'chicken',amountG:100},{foodId:'buttergemuese',amountG:150}],notizen:'Hähnchen in Stücke schneiden und anbraten, bis es durch ist. Buttergemüse dazugeben und gut durcherhitzen. Butter Chicken dazu und alles zusammen heiß werden lassen. 1 Packung reicht für 2 Portionen.'}
 ];
 
 // ============================================================
@@ -909,7 +923,7 @@ const RECIPE_TEMPLATES = [
 // plan-Eintrag Rezept: {recipeId, portions, week}
 //   - Rezepte bedienen sich an der Liste; nur was fehlt, kommt dazu.
 // ============================================================
-const APP_VERSION = 47; // immer zusammen mit CACHE_NAME in sw.js erhöhen
+const APP_VERSION = 48; // immer zusammen mit CACHE_NAME in sw.js erhöhen
 const STATE_VERSION = 2;
 const TEMPLATE_VERSION = 1; // erhöhen, wenn mitgelieferte Rezepte aktualisiert werden sollen
 const WEEKS = 3;
